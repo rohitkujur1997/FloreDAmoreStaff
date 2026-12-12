@@ -1,3 +1,5 @@
+import CinematicEditor from "./CinematicEditor";
+import { makeDraft, prepareCinematic, type CinematicDraft } from "./cinematic-draft";
 import { appearance } from '@/src/constants/appearance';
 import { useRef, useState } from 'react';
 import { Linking, Pressable, Switch, Text, View } from 'react-native';
@@ -13,6 +15,7 @@ export default function MenuItemEditor({ item, categories, initialCategoryId, ne
   item: MenuItem | null; categories: MenuCategory[]; initialCategoryId: string | null; nextSortOrder: number; onClose: () => void; onSaved: (categoryId: string) => void;
 }) {
   const { businessId, hasPermission } = useRole();
+  const [cinematicDraft, setCinematicDraft] = useState<CinematicDraft>();
   const [name, setName] = useState(item?.name ?? '');
   const [description, setDescription] = useState(item?.description ?? '');
   const [imageUrl, setImageUrl] = useState(item?.imageUrl ?? '');
@@ -46,6 +49,7 @@ export default function MenuItemEditor({ item, categories, initialCategoryId, ne
       if (!categories.some(category => category.id === categoryId)) throw new Error('Choose an active category.');
       if (!price.trim() || !taxRate.trim()) throw new Error('Enter a price and tax rate.');
       const input = { businessId, categoryId, name, description, imageUrl, videoUrl,
+        cinematic: cinematicDraft ? prepareCinematic(cinematicDraft) : undefined,
         gifUrl: gifUrl === (item?.gifUrl ?? '') ? undefined : gifUrl,
         popular: popular === (item?.popular ?? false) ? undefined : popular,
         price: Number(price), taxMode, taxRate: Number(taxRate), taxName,
@@ -77,6 +81,9 @@ export default function MenuItemEditor({ item, categories, initialCategoryId, ne
       <Field label="Video URL (optional)" value={videoUrl} onChangeText={setVideoUrl} keyboardType="url" autoCapitalize="none" autoCorrect={false} maxLength={2048} editable={!saving} placeholder="https://…/dish.mp4" />
       {previewVideo && <Pressable accessibilityRole="button" disabled={saving} onPress={() => { void Linking.openURL(previewVideo!).catch(() => setError('Unable to open this video. Check the URL and try again.')); }} style={{ minHeight: 44, justifyContent: 'center' }}><Text style={{ color: appearance.gold, fontWeight: '700' }}>Preview video in browser ↗</Text></Pressable>}
     </View>
+    {__DEV__ && hasPermission(PERMISSIONS.MANAGE_MENU) && <CinematicEditor
+      draft={cinematicDraft ?? makeDraft(item?.cinematic)} onChange={setCinematicDraft}
+      name={name} description={description} photo={previewPhoto} video={previewVideo} saving={saving} />}
     <Toggle label="Price includes tax" value={taxMode === 'inclusive'} onChange={value => setTaxMode(value ? 'inclusive' : 'exclusive')} disabled={saving} />
     <Field label="Tax rate (%)" value={taxRate} onChangeText={setTaxRate} keyboardType="decimal-pad" editable={!saving} />
     <Field label="Tax name" value={taxName} onChangeText={setTaxName} maxLength={40} editable={!saving} />

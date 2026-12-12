@@ -35,6 +35,7 @@ test('push registration skips unchanged registrations and writes changed tokens 
     'expo-notifications': { setNotificationHandler() {}, getPermissionsAsync: async () => ({ status: 'granted' }), getExpoPushTokenAsync: async () => ({ data: token }) },
     'firebase/firestore': { doc: () => 'tokenRef', serverTimestamp: () => 'now', setDoc: async () => { writes++; } },
     react: { useEffect: fn => { effect = fn; } }, 'react-native': { Platform: { OS: 'ios' } },
+    '@/src/features/offline/useOffline': { useOffline: () => false },
     '@/src/config/firebase': { db: {} }, '@/src/features/members/useRole': { useRole: () => ({ businessId: 'real', member: { uid: 'owner', role: 'owner' } }) },
   };
   const { StaffPushRegistration } = load('src/features/notifications/StaffPushRegistration.tsx', mocks);

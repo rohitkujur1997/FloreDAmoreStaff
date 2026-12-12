@@ -188,15 +188,22 @@ service cloud.firestore {
         && redemption.discountAmount == order.discountTotal && redemption.finalAmount == order.grandTotal
         && redemption.redeemedBy == request.auth.uid && redemption.redeemedAt == request.time && redemption.createdAt == request.time;
     }
+    function validOfflinePosTime(recordedAt) {
+      return recordedAt is timestamp
+        && recordedAt <= request.time + duration.value(5, "m");
+    }
+
     function validPaidOrder(branchId, orderId) {
       let before = resource.data;
       let after = request.resource.data;
       let payment = getAfter(/databases/$(database)/documents/businesses/$(branchId)/payments/$(after.paymentId)).data;
       return before.status == "billing" && after.status == "paid"
         && after.diff(before).affectedKeys().hasOnly(["status", "paymentId", "paymentMethod", "paidAt", "updatedAt"])
-        && after.paymentId is string && after.paymentMethod in ["cash", "upi", "card"] && after.paidAt == request.time
+        && after.paymentId is string && after.paymentMethod in ["cash", "upi", "card"]
+        && (after.paidAt == request.time || (before.coupon == null && validOfflinePosTime(after.paidAt)
+          && after.paidAt >= before.createdAt - duration.value(5, "m")))
         && payment.businessId == branchId && payment.orderId == orderId && payment.orderNumber == before.orderNumber
-        && payment.amount == before.grandTotal && payment.method == after.paymentMethod && payment.receivedBy == request.auth.uid && payment.createdAt == request.time
+        && payment.amount == before.grandTotal && payment.method == after.paymentMethod && payment.receivedBy == request.auth.uid && payment.createdAt == after.paidAt
         && (before.coupon == null || (before.coupon is map && paidOrderCouponMatches(branchId, orderId, before)));
     }
 
@@ -1049,6 +1056,64 @@ service cloud.firestore {
       && url.matches('https://[^/]+/.*'));
   }
 
+  function validCinematicUrl(url) {
+    return url is string && url.size() <= 2048
+      && url.matches('https://[^/@ ?#]+/[^ ]*');
+  }
+
+  function validLegacyCinematic(config) {
+    return config is map
+      && config.keys().hasOnly(['version', 'enabled', 'template', 'background', 'accent',
+        'productUrl', 'ingredients', 'featured', 'featuredOrder', 'intensity', 'autoplay', 'loop'])
+      && config.version == 1
+      && config.enabled is bool && config.featured is bool
+      && config.template in ['auto', 'photo', 'hybrid', 'layered']
+      && config.background is string && config.background.matches('#[0-9a-fA-F]{6}')
+      && config.accent is string && config.accent.matches('#[0-9a-fA-F]{6}')
+      && (config.productUrl == null || validCinematicUrl(config.productUrl))
+      && config.featuredOrder is int && config.featuredOrder >= 0 && config.featuredOrder <= 99999
+      && config.intensity is number && config.intensity >= 0 && config.intensity <= 1
+      && config.autoplay is bool && config.loop is bool
+      && config.ingredients is list && config.ingredients.size() <= 6
+      && (config.ingredients.size() <= 0 || validCinematicUrl(config.ingredients[0]))
+      && (config.ingredients.size() <= 1 || validCinematicUrl(config.ingredients[1]))
+      && (config.ingredients.size() <= 2 || validCinematicUrl(config.ingredients[2]))
+      && (config.ingredients.size() <= 3 || validCinematicUrl(config.ingredients[3]))
+      && (config.ingredients.size() <= 4 || validCinematicUrl(config.ingredients[4]))
+      && (config.ingredients.size() <= 5 || validCinematicUrl(config.ingredients[5]));
+  }
+
+  function validScrollIngredient(layer) {
+    return layer is map
+      && layer.keys().size() == 6
+      && layer.keys().hasOnly(['url', 'x', 'y', 'scale', 'depth', 'rotation'])
+      && validCinematicUrl(layer.url);
+  }
+
+  function validScrollCinematic(payload) {
+    let config = payload;
+    let ingredients = config.ingredients;
+    let count = ingredients.size();
+    return config.keys().hasOnly(['version', 'enabled', 'preset', 'productUrl', 'videoUrl',
+        'useDishVideo', 'overlay', 'startColor', 'endColor', 'intensity', 'ingredients'])
+      && config.enabled is bool && config.useDishVideo is bool
+      && config.preset in ['gentle', 'lift', 'spread']
+      && (config.productUrl == null || validCinematicUrl(config.productUrl))
+      && (config.videoUrl == null || validCinematicUrl(config.videoUrl))
+      && (config.startColor == null || (config.startColor is string && config.startColor.matches('#[0-9a-fA-F]{6}')))
+      && config.endColor is string && config.endColor.matches('#[0-9a-fA-F]{6}')
+      && config.overlay is number && config.overlay >= 0 && config.overlay <= 1
+      && config.intensity is number && config.intensity >= 0 && config.intensity <= 1
+      && ingredients is list && count <= 3
+      && (count <= 0 || validScrollIngredient(ingredients[0]))
+      && (count <= 1 || validScrollIngredient(ingredients[1]))
+      && (count <= 2 || validScrollIngredient(ingredients[2]));
+  }
+
+  function validCinematic(config) {
+    return config is map && (config.version == 2 ? validScrollCinematic(config) : validLegacyCinematic(config));
+  }
+
   function validMenuHighlights(data) {
     return validMenuMediaUrl(data.get('videoUrl', null))
       && validMenuMediaUrl(data.get('gifUrl', null))
@@ -1080,6 +1145,7 @@ service cloud.firestore {
 
     if isOwnerOrManager(businessId)
     && validMenuHighlights(request.resource.data)
+    && (!request.resource.data.keys().hasAny(["cinematic"]) || validCinematic(request.resource.data.cinematic))
 
     && request.resource.data.keys().hasOnly([
       "id",
@@ -1091,6 +1157,7 @@ service cloud.firestore {
       "videoUrl",
       "gifUrl",
       "popular",
+      "cinematic",
       "price",
       "taxMode",
       "taxRate",
@@ -1228,6 +1295,8 @@ service cloud.firestore {
 
     if isOwnerOrManager(businessId)
     && validMenuHighlights(request.resource.data)
+    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["cinematic"])
+      || (request.resource.data.keys().hasAny(["cinematic"]) && validCinematic(request.resource.data.cinematic)))
 
     && resource.data.businessId
       == businessId
@@ -1372,6 +1441,7 @@ service cloud.firestore {
         "videoUrl",
         "gifUrl",
         "popular",
+        "cinematic",
         "taxMode",
         "taxRate",
         "taxName",
@@ -1464,8 +1534,7 @@ service cloud.firestore {
           && request.resource.data.receivedBy
             == request.auth.uid
 
-          && request.resource.data.createdAt
-            == request.time
+          && validOfflinePosTime(request.resource.data.createdAt)
 
 
           /*
@@ -1504,7 +1573,7 @@ service cloud.firestore {
           && getAfter(
             /databases/$(database)/documents/businesses/$(businessId)/orders/$(request.resource.data.orderId)
           ).data.paidAt
-            == request.time;
+            == request.resource.data.createdAt;
 
 
         allow update, delete:
@@ -1888,8 +1957,9 @@ service cloud.firestore {
           && request.resource.data.createdBy
             == request.auth.uid
 
-          && request.resource.data.createdAt
-            == request.time
+          && (request.resource.data.createdAt == request.time
+            || (request.resource.data.orderNumber >= 4000000000000000
+              && validOfflinePosTime(request.resource.data.createdAt)))
 
           && request.resource.data.updatedAt
             == request.time

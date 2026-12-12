@@ -19,6 +19,7 @@ export function DishPhoto({ item, style, decorative = false }: {
       {photo && photo !== failedUrl ? (
         <Image
           source={photo}
+          cachePolicy="disk"
           recyclingKey={photo}
           contentFit="cover"
           accessibilityLabel={decorative ? undefined : `Photo of ${item.name}`}

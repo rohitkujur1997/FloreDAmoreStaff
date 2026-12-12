@@ -1,3 +1,4 @@
+import { useOffline } from "@/src/features/offline/useOffline";
 import { createDispatchPacing } from "./dispatch-pacing";
 import { SHARED_CATALOG_ID } from "@/src/constants/business";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -121,12 +122,13 @@ async function deliver(notificationId: string, businessId: string) {
 
 export function CustomerNotificationDispatch() {
   const { member } = useRole();
+  const offline = useOffline();
   const businessId = member ? SHARED_CATALOG_ID : null;
   const uid = member?.uid;
   const role = member?.role;
   const active = member?.active;
   useEffect(() => {
-    if (!businessId || !uid || !active || !["owner", "manager", "staff"].includes(role ?? "")) return;
+    if (offline || !businessId || !uid || !active || !["owner", "manager", "staff"].includes(role ?? "")) return;
     let stopped = false;
     const tick = async () => {
       if (stopped || AppState.currentState !== "active" || !dispatchPacing.begin()) return;
@@ -146,6 +148,6 @@ export function CustomerNotificationDispatch() {
     const timer = setInterval(() => { void tick(); }, 30000);
     const state = AppState.addEventListener("change", value => { if (value === "active") void tick(); });
     return () => { stopped = true; clearInterval(timer); state.remove(); };
-  }, [businessId, uid, role, active]);
+  }, [businessId, uid, role, active, offline]);
   return null;
 }

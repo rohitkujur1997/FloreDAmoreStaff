@@ -1,5 +1,7 @@
+import { cachedRead } from "@/src/features/offline/local-data";
+import { isTransient, reportConnectionFailure } from "@/src/features/offline/connectivity";
 import { ACCOUNT_PAUSED_MESSAGE, isAccountPaused } from "@/src/features/account/account.service";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { doc, runTransaction } from "firebase/firestore";
 import { db } from "@/src/config/firebase";
 import {
   createContext,
@@ -163,19 +165,21 @@ export function RoleProvider({
          * ===============================================
          */
 
-        if (await isAccountPaused(user.uid) === true) {
+        if (await cachedRead("account-paused", () => isAccountPaused(user.uid)) === true) {
           updateMember(null);
           updateError(ACCOUNT_PAUSED_MESSAGE);
           return;
         }
         if (!current()) return;
 
-        let memberProfile =
-          await resolveBusinessMember(
-            selectedBusinessId,
-            user.uid
-          );
-
+        let verifiedOnline = false;
+        const readMember = (branchId: string) => cachedRead(`membership/${branchId}`, () => resolveBusinessMember(branchId, user.uid));
+        let memberProfile = await cachedRead(`membership/${selectedBusinessId}`, async () => {
+          const member = await resolveBusinessMember(selectedBusinessId, user.uid);
+          verifiedOnline = true;
+          return member;
+        });
+        if (!current()) return;
 
         /*
          * ===============================================
@@ -191,10 +195,10 @@ export function RoleProvider({
         if (!current()) return;
         // A saved branch may belong to a previous session. Prefer an existing
         // active membership before looking for a new invitation elsewhere.
-        if (!memberProfile && !hasSelectedBranch) {
+        if (verifiedOnline && !memberProfile && !hasSelectedBranch) {
           for (const candidate of branches) {
             if (candidate.businessId === selectedBusinessId) continue;
-            const existing = await resolveBusinessMember(candidate.businessId, user.uid);
+            const existing = await readMember(candidate.businessId);
             if (!current()) return;
             if (existing?.active) {
               await selectBranch(candidate, { automatic: true });
@@ -205,7 +209,7 @@ export function RoleProvider({
         }
         if (!current()) return;
         if (
-          !memberProfile &&
+          verifiedOnline && !memberProfile &&
           user.email
         ) {
           if (!user.emailVerified) {
@@ -263,11 +267,7 @@ export function RoleProvider({
              * ===========================================
              */
 
-            memberProfile =
-              await resolveBusinessMember(
-                invitationBusinessId,
-                user.uid
-              );
+            memberProfile = await readMember(invitationBusinessId);
           }
         }
 
@@ -349,10 +349,20 @@ export function RoleProvider({
          */
 
         if (!current()) return;
-        const accessRef = doc(db, "organizations", "flore-damore", "staffAccess", user.uid);
-        const access = await getDoc(accessRef);
-        if (!current()) return;
-        if (access.data()?.businessId !== selectedBusinessId) await setDoc(accessRef, { businessId: selectedBusinessId });
+        if (verifiedOnline) {
+          const accessRef = doc(db, "organizations", "flore-damore", "staffAccess", user.uid);
+          try {
+            await runTransaction(db, async transaction => {
+              const access = await transaction.get(accessRef);
+              if (current() && access.data()?.businessId !== selectedBusinessId) {
+                transaction.set(accessRef, { businessId: selectedBusinessId });
+              }
+            });
+          } catch (error) {
+            if (!isTransient(error)) throw error;
+            reportConnectionFailure();
+          }
+        }
 
         updateMember(
           memberProfile

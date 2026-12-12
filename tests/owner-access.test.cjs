@@ -40,7 +40,8 @@ test('staff testing branch remains visible when absent or disabled in directory'
   for (const rows of [[], [{ id: 'flore-damore', active: false, name: 'Hidden test' }]]) {
     const api = load('src/features/branches/branch.service.ts', {
       '@/src/config/firebase': { db: {} }, '@/src/constants/business': { BUSINESS_ID: 'flore-damore' },
-      'firebase/firestore': { collection: () => 'branches', getDocs: async () => ({ docs: [...rows, { id: 'real', name: 'Real café', active: true }, { id: 'closed', active: false }].map(row => ({ id: row.id, data: () => row })) }) },
+      '@/src/features/offline/local-data': { cachedRead: (_key, fetch) => fetch() },
+      'firebase/firestore': { collection: () => 'branches', getDocsFromServer: async () => ({ docs: [...rows, { id: 'real', name: 'Real café', active: true }, { id: 'closed', active: false }].map(row => ({ id: row.id, data: () => row })) }) },
     });
     const result = await api.getCafeBranches();
     assert.deepEqual(result.map(branch => branch.businessId), ['flore-damore', 'real']);

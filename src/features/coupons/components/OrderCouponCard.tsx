@@ -5,7 +5,6 @@ import {
 
 import {
     ActivityIndicator,
-    Alert,
     Pressable,
     StyleSheet,
     Text,
@@ -37,6 +36,7 @@ interface OrderCouponCardProps {
   onApplied: () => Promise<void>;
 
   onScanPress: () => void;
+  onAlert: (title: string, message: string) => void;
 }
 
 
@@ -46,6 +46,7 @@ export default function OrderCouponCard({
   appliedCoupon,
   onApplied,
   onScanPress,
+  onAlert,
   disabled = false,
   onSavingChange,
 }: OrderCouponCardProps) {
@@ -79,7 +80,7 @@ export default function OrderCouponCard({
       couponCode.trim();
 
     if (!value) {
-      Alert.alert(
+      onAlert(
         "Enter coupon",
         "Enter the coupon code first."
       );
@@ -110,7 +111,7 @@ export default function OrderCouponCard({
 
       await onApplied();
 
-      Alert.alert(
+      onAlert(
         "Coupon Applied",
         `${result.offerLabel}\nYou saved ₹${result.discountAmount.toFixed(
           2
@@ -124,7 +125,7 @@ export default function OrderCouponCard({
         error
       );
 
-      Alert.alert(
+      onAlert(
         "Coupon Not Applied",
         error instanceof Error
           ? error.message
@@ -147,7 +148,7 @@ export default function OrderCouponCard({
       await removeCouponFromOrder({ businessId, orderId });
       await onApplied();
     } catch (error) {
-      Alert.alert("Unable to remove coupon", error instanceof Error ? error.message : "Please retry.");
+      onAlert("Unable to remove coupon", error instanceof Error ? error.message : "Please retry.");
     } finally {
       setApplying(false);
       onSavingChange?.(false);

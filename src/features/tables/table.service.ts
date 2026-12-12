@@ -1,8 +1,10 @@
+import { cachedRead } from "@/src/features/offline/local-data";
+import { cachePosDocuments, mergePosRows } from "@/src/features/offline/pos-store";
 import { validateTableDetails } from "./table.validation";
 import {
     collection,
     doc,
-    getDocs,
+    getDocsFromServer,
     runTransaction,
     serverTimestamp,
     setDoc,
@@ -10,7 +12,7 @@ import {
 } from "firebase/firestore";
 
 import {
-    db,
+    auth, db,
 } from "@/src/config/firebase";
 
 import type {
@@ -35,20 +37,14 @@ export async function getCafeTables(
       "tables"
     );
 
-  const snapshot =
-    await getDocs(
-      tablesReference
-    );
+  const uid = auth.currentUser?.uid;
+  const tables = await cachedRead(`tables/${businessId}`, async () => {
+    const snapshot = await getDocsFromServer(tablesReference);
+    if (uid) await cachePosDocuments(uid, snapshot.docs);
+    return snapshot.docs.map(entry => ({ ...entry.data(), id: entry.id }) as CafeTable);
+  });
 
-  return snapshot.docs
-    .map(
-      (tableDocument) => ({
-        id:
-          tableDocument.id,
-
-        ...tableDocument.data(),
-      }) as CafeTable
-    )
+  return (await mergePosRows(tablesReference.path, tables))
     .filter(
       (table) =>
         table.active === true

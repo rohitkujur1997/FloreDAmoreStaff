@@ -1,4 +1,5 @@
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore";
+import { cachedRead } from "@/src/features/offline/local-data";
+import { collection, doc, getDocFromServer, getDocsFromServer, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "@/src/config/firebase";
 import { BUSINESS_ID } from "@/src/constants/business";
 import type { CafeBranch } from "./branch.types";
@@ -10,8 +11,10 @@ function branchFromData(id: string, data: Record<string, unknown>): CafeBranch {
 }
 
 export async function getCafeBranches(): Promise<CafeBranch[]> {
-  const snapshot = await getDocs(collection(db, "organizations", ORGANIZATION_ID, "branches"));
-  const branches = snapshot.docs.map((item) => branchFromData(item.id, item.data()));
+  const branches = await cachedRead("branches", async () => {
+    const snapshot = await getDocsFromServer(collection(db, "organizations", ORGANIZATION_ID, "branches"));
+    return snapshot.docs.map(item => branchFromData(item.id, item.data()));
+  });
   // Keep the original testing café reachable in staff builds, even if hidden
   // or inactive in the customer branch directory. Membership still gates access.
   const primary = branches.find(branch => branch.businessId === BUSINESS_ID);
@@ -30,7 +33,9 @@ export async function createCafeBranch(input: { id: string; name: string; addres
 // Resolve the recorded order branch, including archived branches, without using current selection.
 export async function getReceiptBranchName(businessId: string): Promise<string> {
   if (businessId === BUSINESS_ID) return "Flore D'Amore (Test branch)";
-  const snapshot = await getDoc(doc(db, "organizations", ORGANIZATION_ID, "branches", businessId));
-  const name = snapshot.data()?.name;
+  const name = await cachedRead(`receipt-branch/${businessId}`, async () => {
+    const snapshot = await getDocFromServer(doc(db, "organizations", ORGANIZATION_ID, "branches", businessId));
+    return snapshot.data()?.name ?? null;
+  }).catch(async () => (await getCafeBranches()).find(branch => branch.businessId === businessId)?.name);
   return typeof name === "string" && name.trim() ? name.trim() : businessId;
 }

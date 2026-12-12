@@ -1,3 +1,4 @@
+import { OfflineStatus } from "@/src/features/offline/OfflineStatus";
 import { appearance } from '@/src/constants/appearance';
 import { CustomerNotificationDispatch } from "@/src/features/notifications/CustomerNotificationDispatch";
 import {
@@ -34,6 +35,7 @@ export default function RootLayout() {
             <Stack.Screen name="access-denied" />
             <Stack.Screen name="network-error" />
           </Stack>
+          <OfflineStatus />
         </RoleProvider>
       </BranchProvider>
     </AuthProvider>

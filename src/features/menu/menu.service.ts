@@ -1,8 +1,9 @@
+import { readPresentation, type Presentation } from "../cinematic/presentation";
 import { normalizeMenuMediaUrl, validateMenuDetails } from "./menu.validation";
 import {
     collection,
     doc,
-    getDocs,
+    getDocsFromServer,
     serverTimestamp,
     setDoc,
     updateDoc,
@@ -186,6 +187,7 @@ function normalizeMenuItem(
     videoUrl: typeof data.videoUrl === "string" ? data.videoUrl : null,
     gifUrl: typeof data.gifUrl === "string" ? data.gifUrl : null,
     popular: data.popular === true,
+    cinematic: readPresentation(data.cinematic),
 
     price:
       typeof data.price ===
@@ -240,7 +242,7 @@ export async function getMenuCategories(
   businessId: string
 ): Promise<MenuCategory[]> {
   const snapshot =
-    await getDocs(
+    await getDocsFromServer(
       categoryCollection(
         businessId
       )
@@ -285,7 +287,7 @@ export async function getMenuItems(
   businessId: string
 ): Promise<MenuItem[]> {
   const snapshot =
-    await getDocs(
+    await getDocsFromServer(
       itemCollection(
         businessId
       )
@@ -410,6 +412,7 @@ export async function createMenuItem({
   videoUrl = null,
   gifUrl = null,
   popular = false,
+  cinematic,
   price,
 
   taxMode =
@@ -446,6 +449,7 @@ export async function createMenuItem({
   videoUrl?: string | null;
   gifUrl?: string | null;
   popular?: boolean;
+  cinematic?: Presentation;
 
   price: number;
 
@@ -569,6 +573,7 @@ export async function createMenuItem({
       videoUrl: video,
       ...(gif ? { gifUrl: gif } : {}),
       ...(popular ? { popular } : {}),
+      ...(cinematic ? { cinematic } : {}),
 
       price,
 
@@ -626,6 +631,7 @@ export async function updateMenuItem({
   videoUrl,
   gifUrl,
   popular,
+  cinematic,
 
   taxMode,
   taxRate,
@@ -662,6 +668,7 @@ export async function updateMenuItem({
   videoUrl?: string | null;
   gifUrl?: string | null;
   popular?: boolean;
+  cinematic?: Presentation;
 
   taxMode:
     MenuItemTaxMode;
@@ -781,6 +788,7 @@ export async function updateMenuItem({
       ...(video !== undefined ? { videoUrl: video } : {}),
       ...(gif !== undefined ? { gifUrl: gif } : {}),
       ...(popular !== undefined ? { popular } : {}),
+      ...(cinematic ? { cinematic } : {}),
 
       price,
 

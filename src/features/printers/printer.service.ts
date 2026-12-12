@@ -92,3 +92,51 @@ export async function testBluetoothPrinter(settings: ReceiptPrinterSettings): Pr
     return 'Test sent. Confirm that the text is readable and neither edge is clipped.';
   });
 }
+
+export async function loadAutoPrintKot(branchId: string) {
+  return await AsyncStorage.getItem(`flore/auto-print-kot/v1/${branchId}`) === "true";
+}
+
+export async function saveAutoPrintKot(branchId: string, enabled: boolean) {
+  await AsyncStorage.setItem(`flore/auto-print-kot/v1/${branchId}`, String(enabled));
+}
+
+export interface KitchenTicket {
+  orderNumber: number;
+  tableName: string | null;
+  items: { name: string; quantity: number; notes: string | null }[];
+}
+
+export async function printKitchenTicket(branchId: string, ticket: KitchenTicket) {
+  if (!ticket.items.length) return;
+  if (!await loadAutoPrintKot(branchId)) return;
+  const settings = await loadPrinterSettings(branchId);
+  if (settings.connection !== "bluetooth" || !settings.bluetoothAddress) {
+    throw new Error("Select a Bluetooth printer in Settings.");
+  }
+
+  const columns = settings.paperWidth === 58 ? 32 : 48;
+  const wrap = (text: string) => {
+    const characters = Array.from(text.replace(/\s+/g, " ").trim());
+    const lines = [];
+    for (let offset = 0; offset < characters.length; offset += columns) {
+      lines.push(characters.slice(offset, offset + columns).join(""));
+    }
+    return lines;
+  };
+  const text = [
+    "KITCHEN ORDER TICKET",
+    `Order #${ticket.orderNumber}`,
+    ...wrap(ticket.tableName || "Takeaway"),
+    new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+    "-".repeat(columns),
+    ...ticket.items.flatMap(item => [
+      ...wrap(`${item.quantity} × ${item.name}`),
+      ...(item.notes ? wrap(`Note: ${item.notes}`) : []),
+    ]),
+    "",
+  ].join("\n");
+
+  const address = settings.bluetoothAddress;
+  await singleJob(() => printBluetoothReceipt(address, text, settings.paperWidth));
+}

@@ -1,3 +1,4 @@
+import { useOffline } from "@/src/features/offline/useOffline";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
@@ -12,10 +13,11 @@ Notifications.setNotificationHandler({ handleNotification: async () => ({ should
 
 export function StaffPushRegistration() {
   const { businessId, member } = useRole();
+  const offline = useOffline();
   const uid = member?.uid;
   const role = member?.role;
   useEffect(() => { let cancelled = false; async function register() { try {
-    if (!businessId || !uid || !role || !Device.isDevice || Platform.OS === "web") return;
+    if (offline || !businessId || !uid || !role || !Device.isDevice || Platform.OS === "web") return;
     if (Platform.OS === "android") await Notifications.setNotificationChannelAsync("operations", { name: "Café operations", importance: Notifications.AndroidImportance.DEFAULT });
     const permissions = await Notifications.getPermissionsAsync();
     const status = permissions.status === "granted" ? permissions.status : (await Notifications.requestPermissionsAsync()).status;
@@ -33,6 +35,6 @@ export function StaffPushRegistration() {
     if (previous?.signature === signature && typeof previous.savedAt === "number" && Date.now() >= previous.savedAt && Date.now() - previous.savedAt < 86_400_000) return;
     await setDoc(ref, { uid, role, token, platform: Platform.OS, updatedAt: serverTimestamp() });
     await AsyncStorage.setItem(storageKey, JSON.stringify({ signature, savedAt: Date.now() }));
-  } catch (error) { console.warn("Push registration unavailable", error); } } void register(); return () => { cancelled = true; }; }, [businessId, uid, role]);
+  } catch (error) { console.warn("Push registration unavailable", error); } } void register(); return () => { cancelled = true; }; }, [businessId, uid, role, offline]);
   return null;
 }

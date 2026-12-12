@@ -1,3 +1,4 @@
+const { shims } = require('./native-shims.cjs');
 const { before, after, test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -34,6 +35,7 @@ function load(file, db) {
   const output = ts.transpileModule(fs.readFileSync(full, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const module = { exports: {} };
   new Function('require', 'module', 'exports', output)(name => {
+    if (name in shims) return shims[name];
     if (name === '@/src/config/firebase') return { db };
     if (name.startsWith('@/')) return load(name.slice(2) + '.ts', db);
     if (name.startsWith('.')) return load(path.relative(path.resolve(__dirname, '../..'), path.resolve(path.dirname(full), name + '.ts')), db);

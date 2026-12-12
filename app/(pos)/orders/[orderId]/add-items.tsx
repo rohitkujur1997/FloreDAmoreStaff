@@ -1,3 +1,4 @@
+import { printKitchenTicket, type KitchenTicket } from "@/src/features/printers/printer.service";
 import { DishDetails, DishPhoto } from "@/src/features/menu/DishDetails";
 import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
 import { MenuFilters } from "@/src/features/menu/MenuFilters";
@@ -45,9 +46,9 @@ import {
 import { useAuth } from "@/src/features/auth/useAuth";
 
 import {
-    getMenuCategories,
-    getMenuItems,
-} from "@/src/features/menu/menu.service";
+    getFreshMenuCategories,
+    getFreshMenuItems,
+} from "@/src/features/menu/menu-cache.service";
 
 import type {
     MenuCategory,
@@ -155,11 +156,11 @@ function AddItemsContent() {
             menuItemsData,
           ] =
             await Promise.all([
-              getMenuCategories(
+              getFreshMenuCategories(
                 businessId
               ),
 
-              getMenuItems(
+              getFreshMenuItems(
                 businessId
               ),
 
@@ -486,7 +487,7 @@ function AddItemsContent() {
         }
       }
 
-      await saveOrderItems({
+      const ticket = await saveOrderItems({
         businessId,
         orderId: targetOrderId,
         expectedStatus: orderStatus,
@@ -501,8 +502,9 @@ function AddItemsContent() {
           params: { orderId: targetOrderId },
         });
       } else {
-        router.back();
+        router.dismissTo({ pathname: "/(pos)/orders/[orderId]", params: { orderId: targetOrderId } });
       }
+      if (ticket?.items.length) void sendKitchenTicket(businessId, ticket);
     } catch (
       error
     ) {
@@ -530,6 +532,17 @@ function AddItemsContent() {
    * LOADING
    * =====================================================
    */
+
+  async function sendKitchenTicket(branchId: string, ticket: KitchenTicket) {
+    try {
+      await printKitchenTicket(branchId, ticket);
+    } catch (error) {
+      Alert.alert("Order saved · KOT print failed", error instanceof Error ? error.message : "Check the kitchen printer and try again.", [
+        { text: "Close", style: "cancel" },
+        { text: "Retry KOT", onPress: () => void sendKitchenTicket(branchId, ticket) },
+      ]);
+    }
+  }
 
   const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
   function openDish(item: MenuItem) {

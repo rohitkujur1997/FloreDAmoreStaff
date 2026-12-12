@@ -85,10 +85,11 @@ test('unpaid and incomplete payment records cannot print a paid invoice', () => 
   for (const patch of [{ status: 'billing' }, { status: 'cancelled' }, { paymentMethod: null }, { paidAt: null }]) assert.throws(() => bill(patch));
 });
 function printerSetup({ os = 'android', settings = null, print } = {}) {
-  let stored = settings; const jobs = [];
+  const stored = new Map([['flore/receipt-printer/v1/cafe', settings]]);
+  const jobs = [];
   const api = load('src/features/printers/printer.service.ts', {
     'react-native': { Platform: { OS: os } },
-    '@react-native-async-storage/async-storage': { __esModule: true, default: { getItem: async () => stored, setItem: async (_key, value) => { stored = value; } } },
+    '@react-native-async-storage/async-storage': { __esModule: true, default: { getItem: async key => stored.get(key) ?? null, setItem: async (key, value) => { stored.set(key, value); } } },
     'expo-print': { printAsync: print || (async options => jobs.push(options)), printToFileAsync: async () => ({ uri: 'file:///receipt.pdf' }) },
     'expo-sharing': { isAvailableAsync: async () => true, shareAsync: async () => {} },
     './bluetooth-printer': { printBluetoothReceipt: async (...args) => jobs.push(args) },
@@ -119,4 +120,68 @@ test('system print acknowledges handoff rather than claiming paper was printed',
   const { api, jobs } = printerSetup();
   assert.match(await api.printReceipt(bill(), { paperWidth: 80 }), /handed to the system/);
   assert.match(jobs[0].html, /size: 80mm auto/);
+});
+
+test('KOT opt-in is branch-specific and prints a kitchen ticket without prices', async () => {
+  const { api, jobs } = printerSetup({
+    settings: JSON.stringify({ connection: 'bluetooth', bluetoothAddress: '01:23:45:67:89:AB', paperWidth: 58 }),
+  });
+  const ticket = { orderNumber: 42, tableName: 'Garden 1', items: [{ name: 'Coffee', quantity: 2, notes: 'No sugar' }] };
+  await api.printKitchenTicket('cafe', ticket);
+  assert.equal(jobs.length, 0);
+  await api.saveAutoPrintKot('cafe', true);
+  await api.printKitchenTicket('other-cafe', ticket);
+  await api.printKitchenTicket('cafe', { ...ticket, items: [] });
+  assert.equal(jobs.length, 0);
+  await api.printKitchenTicket('cafe', ticket);
+  assert.equal(jobs.length, 1);
+  const [address, text, width] = jobs[0];
+  assert.equal(address, '01:23:45:67:89:AB');
+  assert.equal(width, 58);
+  assert.match(text, /KITCHEN ORDER TICKET\nOrder #42\nGarden 1/);
+  assert.match(text, /2 × Coffee\nNote: No sugar/);
+  assert.doesNotMatch(text, /TOTAL|GST|INR/);
+});
+
+test('Home sales use date-bounded payment documents and survive an order count error', async () => {
+  const { getTodayTotals } = load('src/features/orders/today-totals.ts', {
+    '@/src/config/firebase': { db: {} },
+    '@/src/features/offline/connectivity': { shouldUseLocalData: () => false },
+    '@/src/features/offline/local-data': { cachedRead: (_key, fetch) => fetch() },
+    '@/src/features/offline/pos-store': { mergePosRows: (_path, rows) => rows },
+    './order.service': {},
+
+    'firebase/firestore': {
+      collection: (_db, ...parts) => parts.join('/'),
+      where: (...constraint) => constraint,
+      query: (path, ...filters) => ({ path, filters }),
+      getCountFromServer: async () => { throw new Error('Count unavailable'); },
+      getDocsFromServer: async ({ path, filters }) => {
+        assert.equal(path, 'businesses/cafe/payments');
+        assert.deepEqual(filters.map(([field, op]) => [field, op]), [['createdAt', '>='], ['createdAt', '<']]);
+        assert.equal(filters[0][2].toISOString().slice(11, 16), '18:30');
+        assert.equal(filters[1][2] - filters[0][2], 86_400_000);
+        return { docs: [32.03, 10.08].map(amount => ({ get: field => field === 'amount' ? amount : undefined })) };
+      },
+    },
+  });
+  assert.deepEqual(await getTodayTotals('cafe', { orders: true, sales: true }), {
+    orders: undefined, sales: 42.11, failed: true, local: false,
+  });
+});
+
+test('printer picker supports the native Bluetooth prompt and the older settings fallback', async () => {
+  const loadBluetooth = native => load('src/features/printers/bluetooth-printer.ts', {
+    'react-native': { Platform: { OS: 'android', Version: 30 } },
+    'expo-modules-core': { requireOptionalNativeModule: () => native },
+  });
+  const calls = [];
+  const current = loadBluetooth({ requestEnableBluetooth: async () => false });
+  assert.equal(await current.requestBluetoothEnable(() => calls.push('fallback')), 'declined');
+  assert.deepEqual(calls, []);
+
+  const older = loadBluetooth({ openSettings: async () => calls.push('settings') });
+  assert.equal(await older.requestBluetoothEnable(() => calls.push('fallback')), 'settings');
+  assert.deepEqual(calls, ['fallback', 'settings']);
+  assert.equal(older.bluetoothPickerIssue(new Error("CafeThermal.listPairedPrinters: Bluetooth is off.")), 'off');
 });

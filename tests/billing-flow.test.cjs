@@ -48,8 +48,14 @@ function billingSetup({ status = 'open', items = [coffee], failCheckout = false 
       return result;
     },
   };
-  const mocks = { 'firebase/firestore': firestore, '@/src/config/firebase': { db: {} } };
-  return { api: load('src/features/billing/billing.service.ts', mocks), records, touchedPaths };
+  const mocks = {
+    'firebase/firestore': firestore,
+    'expo-crypto': { getRandomBytes: count => new Uint8Array(count) },
+    '@/src/config/firebase': { db: {} },
+    '@/src/features/offline/local-data': { cachedRead: (_key, fetch) => fetch() },
+    '@/src/features/offline/pos-store': { runPosTransaction: (_order, callback) => firestore.runTransaction({}, callback) },
+  };
+  return { api: load('src/features/billing/billing.service.ts', mocks), orders: load('src/features/orders/order.service.ts', mocks), records, touchedPaths };
 }
 
 test('checkout moves the order to billing without side writes and can be tapped again', async () => {
@@ -124,4 +130,21 @@ test('analytics service refuses non-owner callers before reading customer or bil
   });
   await assert.rejects(getCustomerAnalytics('cafe', 'customer'), /Only the owner/);
   assert.equal(reads, 0);
+});
+
+test('order edits produce KOT quantities only for newly added units', async () => {
+  const { orders, records } = billingSetup();
+  const earlier = { ...coffee, id: 'tea', menuItemId: 'tea', name: 'Tea', quantity: 2, notes: 'Lemon' };
+  records.set(orderPath, { ...records.get(orderPath), orderNumber: 42, items: [coffee, earlier], taxTotal: 0 });
+  const changed = [
+    { ...coffee, quantity: 5 },
+    { ...earlier, quantity: 1 },
+    { ...earlier, id: 'juice', menuItemId: 'juice', name: 'Juice', quantity: 1 },
+  ];
+  const ticket = await orders.saveOrderItems({ ...checkout, items: changed });
+  assert.deepEqual(ticket, {
+    orderNumber: 42, tableName: undefined,
+    items: [{ name: 'Coffee', quantity: 2, notes: undefined }, { name: 'Juice', quantity: 1, notes: 'Lemon' }],
+  });
+  assert.equal(await orders.saveOrderItems({ ...checkout, items: changed }), null);
 });

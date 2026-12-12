@@ -1,8 +1,8 @@
+import { runPosTransaction } from "@/src/features/offline/pos-store";
 import { couponMatchesBranch, SHARED_CATALOG_ID } from "@/src/constants/business";
 import {
     collection,
     doc,
-    runTransaction,
     serverTimestamp,
 } from "firebase/firestore";
 
@@ -39,8 +39,8 @@ export async function startBilling({
       orderId
     );
 
-  await runTransaction(
-    db,
+  await runPosTransaction(
+    orderReference,
     async (
       transaction
     ) => {
@@ -58,7 +58,7 @@ export async function startBilling({
       }
 
       const order =
-        orderSnapshot.data();
+        orderSnapshot.data()!;
 
       if (order.businessId !== businessId) throw new Error("Order belongs to another business.");
       // A repeated tap may arrive after the first call completed.
@@ -103,7 +103,7 @@ export async function startBilling({
         }
 
         const table =
-          tableSnapshot.data();
+          tableSnapshot.data()!;
 
         if (
           table.activeOrderId !==
@@ -192,10 +192,10 @@ export async function completePayment({
       )
     );
 
-  await runTransaction(
-    db,
+  await runPosTransaction(
+    orderReference,
     async (
-      transaction
+      transaction, offline
     ) => {
       /*
        * =================================================
@@ -217,7 +217,12 @@ export async function completePayment({
       }
 
       const order =
-        orderSnapshot.data();
+        orderSnapshot.data()!;
+
+      if (order.status === "paid" && order.paymentId === paymentReference.id) return;
+      if (offline && order.coupon) {
+        throw new Error("Connect to verify the coupon, or remove it and confirm the new total.");
+      }
 
       if (
         order.status !==
@@ -282,7 +287,7 @@ export async function completePayment({
         }
 
         const table =
-          tableSnapshot.data();
+          tableSnapshot.data()!;
 
         if (
           table.activeOrderId !==
@@ -385,7 +390,7 @@ export async function completePayment({
         }
 
         const coupon =
-          couponSnapshot.data();
+          couponSnapshot.data()!;
 
         couponData =
           coupon;

@@ -58,7 +58,7 @@ Join our community of developers creating universal apps.
 
 
 
-
+nvm use 22
 for building new build 
 eas build --platform android --profile production
 ios
@@ -89,3 +89,22 @@ eas update \
   --channel production \
   --environment production \
   --message "read write optimised, Test Branch switching and caching"
+## Offline register
+
+Sign in and open the branch online once so the register can save the menu, photos,
+tables, and recent orders. During an outage, staff can build orders with the
+saved menu, record payments they have received, and print bills with their usual
+printer. First-time sign-in, coupon verification, and staff administration
+require internet access.
+
+The **Working offline** banner shows orders saved on the device. The app syncs
+them when it reconnects in the foreground, including bills for linked customers.
+Offline orders have their own receipt number range and keep the original sale
+time. If another register changed the same order or table, open **Sync details**
+to find the affected bill. The local copy stays available for manager review
+while other orders continue to sync.
+
+Build a new native binary for the Expo Network module and deploy the updated
+Firestore rules before rolling out offline checkout. The rules allow the
+original sale time on a replayed bill while retaining the server timestamp for
+the order update.

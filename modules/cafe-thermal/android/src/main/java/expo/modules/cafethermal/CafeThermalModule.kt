@@ -1,6 +1,7 @@
 package expo.modules.cafethermal
 
 import android.Manifest
+import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Intent
@@ -13,6 +14,7 @@ import android.graphics.Typeface
 import android.os.Build
 import android.provider.Settings
 import expo.modules.kotlin.Promise
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.util.UUID
@@ -26,16 +28,21 @@ class CafeThermalModule : Module() {
   private val worker = Executors.newSingleThreadExecutor()
   private val timer = Executors.newSingleThreadScheduledExecutor()
 
-  private fun adapter(): BluetoothAdapter {
+  private var pendingEnable: Promise? = null
+  private val enableRequestCode = 4827
+
+  private fun adapter(requireEnabled: Boolean = true): BluetoothAdapter {
     val context = appContext.reactContext ?: error("App is not ready.")
     if (Build.VERSION.SDK_INT >= 31 && context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
       error("Allow Nearby devices permission in app settings to connect your printer.")
     }
     val adapter = (context.getSystemService(android.content.Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
       ?: error("This device does not support Bluetooth.")
-    if (!adapter.isEnabled) error("Bluetooth is off. Turn it on in Bluetooth settings.")
+    if (requireEnabled && !adapter.isEnabled) error("Bluetooth is off. Turn it on in Bluetooth settings.")
     return adapter
   }
+
+  private val serialPortUuid = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
 
   override fun definition() = ModuleDefinition {
     Name("CafeThermal")
@@ -43,9 +50,58 @@ class CafeThermalModule : Module() {
       val context = appContext.reactContext ?: error("App is not ready.")
       context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+    AsyncFunction("requestEnableBluetooth") { promise: Promise ->
+      if (pendingEnable != null) {
+        promise.reject("BLUETOOTH_PROMPT_OPEN", "Bluetooth is already being requested.", null)
+      } else if (adapter(requireEnabled = false).isEnabled) {
+        promise.resolve(true)
+      } else {
+        pendingEnable = promise
+        try {
+          appContext.throwingActivity.startActivityForResult(
+            Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), enableRequestCode
+          )
+        } catch (error: Exception) {
+          pendingEnable = null
+          promise.reject("BLUETOOTH_PROMPT_FAILED", "Could not open the Bluetooth prompt.", error)
+        }
+      }
+    }.runOnQueue(Queues.MAIN)
+    OnActivityResult { _, result ->
+      if (result.requestCode == enableRequestCode) {
+        val promise = pendingEnable
+        pendingEnable = null
+        promise?.resolve(result.resultCode == Activity.RESULT_OK)
+      }
+    }
     AsyncFunction("listPairedPrinters") {
       adapter().bondedDevices.sortedBy { it.name ?: it.address }.map {
         mapOf("name" to (it.name ?: "Bluetooth device"), "address" to it.address)
+      }
+    }
+    AsyncFunction("checkConnection") { address: String, promise: Promise ->
+      if (!busy.compareAndSet(false, true)) {
+        promise.reject("PRINT_BUSY", "A print job is in progress. Check again after it finishes.", null)
+      } else {
+        worker.execute {
+          try {
+            val device = adapter().bondedDevices.firstOrNull { it.address == address }
+              ?: error("Printer is no longer paired.")
+            device.createRfcommSocketToServiceRecord(serialPortUuid).use { socket ->
+              val timeout = timer.schedule({ runCatching { socket.close() } }, 4, TimeUnit.SECONDS)
+              try {
+                socket.connect()
+              } finally {
+                timeout.cancel(false)
+              }
+            }
+            busy.set(false)
+            promise.resolve(null)
+          } catch (error: Exception) {
+            busy.set(false)
+            promise.reject("CONNECTION_FAILED", error.message ?: "Could not connect to the printer.", error)
+          }
+        }
       }
     }
     AsyncFunction("printReceipt") { address: String, text: String, paperWidth: Int, promise: Promise ->
@@ -60,7 +116,7 @@ class CafeThermalModule : Module() {
             require(BluetoothAdapter.checkBluetoothAddress(address)) { "Invalid printer address. Choose the printer again." }
             val device = adapter().bondedDevices.firstOrNull { it.address == address }
               ?: error("Printer is no longer paired. Pair it in Bluetooth settings, then select it again.")
-            device.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")).use { socket ->
+            device.createRfcommSocketToServiceRecord(serialPortUuid).use { socket ->
               val timedOut = AtomicBoolean(false)
               val timeout = timer.schedule({ timedOut.set(true); runCatching { socket.close() } }, 45, TimeUnit.SECONDS)
               try {

@@ -24,7 +24,7 @@ function service(file, { records = [], current = null } = {}) {
     collection: (...args) => args,
     doc: (...args) => ({ id: 'generated-id', path: args }),
     serverTimestamp: () => 'SERVER_TIME',
-    getDocs: async () => ({ docs: records.map(data => ({ id: data.id, data: () => data })) }),
+    getDocsFromServer: async () => ({ docs: records.map(data => ({ id: data.id, data: () => data })) }),
     runTransaction: async (_db, callback) => callback({
       get: async () => ({ exists: () => current !== null, data: () => current }),
       update: (ref, data) => writes.push({ kind: 'update', ref, data }),
@@ -32,7 +32,12 @@ function service(file, { records = [], current = null } = {}) {
     setDoc: async (ref, data) => writes.push({ kind: 'create', ref, data }),
     updateDoc: async (ref, data) => writes.push({ kind: 'update', ref, data }),
   };
-  return { api: load(file, { 'firebase/firestore': firestore, '@/src/config/firebase': { db: 'DB' } }), writes };
+  const mocks = {
+    'firebase/firestore': firestore, '@/src/config/firebase': { db: 'DB' },
+    '@/src/features/offline/local-data': { cachedRead: (_key, fetch) => fetch() },
+    '@/src/features/offline/pos-store': { mergePosRows: (_path, rows) => rows },
+  };
+  return { api: load(file, mocks), writes };
 }
 const table = { businessId: 'cafe', name: ' Patio ', number: 1, capacity: 4 };
 const dish = { businessId: 'cafe', categoryId: 'coffee', name: ' Latte ', price: 120, sortOrder: 1 };

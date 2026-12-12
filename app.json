@@ -3,7 +3,7 @@
     "name": "Flore D'Amore Staff",
     "slug": "flore-damore-staff",
     "description": "Staff operations for Flore D'Amore caf\u00e9 branches.",
-    "version": "1.5.6",
+    "version": "1.5.7",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "floredamorestaff",
@@ -73,7 +73,8 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

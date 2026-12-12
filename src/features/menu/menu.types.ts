@@ -1,3 +1,4 @@
+import type { Presentation } from "../cinematic/presentation";
 import type {
     Timestamp,
 } from "firebase/firestore";
@@ -66,6 +67,7 @@ export interface MenuItem {
   videoUrl?: string | null;
   gifUrl?: string | null;
   popular?: boolean;
+  cinematic?: Presentation;
 
   /*
    * ===================================================

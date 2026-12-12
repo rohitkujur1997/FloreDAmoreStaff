@@ -41,7 +41,7 @@ export function ReceiptPreview({ bill, businessId, onClose }: { bill: PrintableB
       <View style={styles.header}><View style={{ flex: 1 }}><Text style={styles.eyebrow}>FLORE D’AMORE · BILLING</Text><Text style={styles.title}>Receipt & printing</Text></View>
         <Pressable accessibilityRole="button" accessibilityLabel="Close receipt" disabled={busy} onPress={onClose} style={styles.close}><Text style={{ color: appearance.gold, fontSize: 24 }}>×</Text></Pressable>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.controls}>{([58, 80] as const).map(width => <Pressable key={width} accessibilityRole="radio" accessibilityState={{ checked: settings.paperWidth === width, disabled: busy || !ready }} disabled={busy || !ready}
           onPress={() => { void run(async () => { await updateSettings({ ...settings, paperWidth: width }); return `${width} mm paper selected.`; }); }}
           style={[styles.chip, settings.paperWidth === width && styles.selectedChip]}><Text style={{ color: settings.paperWidth === width ? appearance.background : appearance.cream }}>{width} mm</Text></Pressable>)}
@@ -98,13 +98,19 @@ export function ReceiptPreview({ bill, businessId, onClose }: { bill: PrintableB
           <Text style={styles.center}>Brewing Coffee & Love</Text>
         </View>
         <Text style={styles.helpText}>Preview is scaled to fit your screen. The printer driver controls the final paper size.</Text>
+        <FormButton label="Share / save PDF" secondary disabled={busy || !ready} onPress={() => { void run(() => shareReceiptPdf(bill, settings)); }} />
+        <Text style={styles.helpText}>Check the previous print before sending a replacement copy.</Text>
+      </ScrollView>
+      <View style={styles.printBar}>
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         {!!message && <Text accessibilityLiveRegion="polite" style={styles.helpText}>{message}</Text>}
         {busy && <ActivityIndicator color={appearance.gold} />}
-        <FormButton label={busy ? 'Please wait…' : settings.connection === 'bluetooth' ? 'Print via Bluetooth' : 'Print receipt'} disabled={busy || !ready} onPress={() => { void run(() => printReceipt(bill, settings)); }} />
-        <FormButton label="Share / save PDF" secondary disabled={busy || !ready} onPress={() => { void run(() => shareReceiptPdf(bill, settings)); }} />
-        <Text style={styles.helpText}>Print a replacement copy only after checking the previous attempt. Printing never charges the customer again.</Text>
-      </ScrollView>
+        <FormButton
+          label={busy ? 'Please wait…' : settings.connection === 'bluetooth' ? 'Print via Bluetooth' : 'Print bill'}
+          disabled={busy || !ready}
+          onPress={() => { void run(() => printReceipt(bill, settings)); }}
+        />
+      </View>
     </SafeAreaView>
   </Modal>;
 }
@@ -114,6 +120,8 @@ const styles = StyleSheet.create({
   header: { padding: 20, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: appearance.border },
   eyebrow: { color: appearance.gold, fontSize: 9, letterSpacing: 2 }, title: { color: appearance.cream, fontSize: 26, fontFamily: appearance.displayFont, marginTop: 8 },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  scroll: { flex: 1 },
+  printBar: { width: '100%', maxWidth: 650, alignSelf: 'center', borderTopWidth: 1, borderTopColor: appearance.border, paddingHorizontal: 18, paddingVertical: 10, gap: 8 },
   content: { padding: 18, gap: 16, width: '100%', maxWidth: 650, alignSelf: 'center', paddingBottom: 32 },
   controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, chip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: appearance.border }, selectedChip: { backgroundColor: appearance.gold },
   help: { backgroundColor: appearance.surface, borderRadius: 16, padding: 16, gap: 12 }, helpTitle: { color: appearance.cream, fontSize: 17, fontWeight: '600' }, helpText: { color: appearance.muted, fontSize: 13, lineHeight: 20 }, error: { color: '#FFB4AB', lineHeight: 21 },

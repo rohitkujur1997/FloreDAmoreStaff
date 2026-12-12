@@ -32,7 +32,17 @@ function setup({ status = 'billing', customer = { businessId: 'cafe', status: 'a
       update: (ref, data) => writes.push({ ref, data }),
     }),
   };
-  return { writes, api: load('src/features/customers/customer.service.ts', { 'firebase/firestore': firestore, '@/src/config/firebase': { db: {} } }) };
+  const mocks = {
+    'firebase/firestore': firestore,
+    '@/src/config/firebase': { db: {} },
+    '@/src/features/offline/connectivity': {},
+    '@/src/features/offline/local-data': {},
+    '@/src/features/offline/pos-store': {
+      readPosDocument: async () => customer,
+      runPosTransaction: (_order, callback) => firestore.runTransaction({}, callback),
+    },
+  };
+  return { writes, api: load('src/features/customers/customer.service.ts', mocks) };
 }
 const selection = { businessId: 'cafe', orderId: 'order-1', customerId: 'customer-1', fields: ['firstName', 'email'] };
 

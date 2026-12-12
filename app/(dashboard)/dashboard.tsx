@@ -1,99 +1,115 @@
+import { useOffline } from "@/src/features/offline/useOffline";
 import { StaffIcon, type IconName } from "@/src/components/navigation/StaffNavigation";
 import { StaffPage, StaffRow, ui } from "@/src/components/StaffPage";
 import { appearance } from "@/src/constants/appearance";
 import { dashboardActions } from "@/src/constants/dashboard-actions";
 import { PERMISSIONS } from "@/src/constants/permissions";
 import { useBranch } from "@/src/features/branches/useBranch";
+import { TodayTotalsCard } from "@/src/features/orders/TodayTotalsCard";
+import { HomeKotControl, HomePrinterStatus, useHomePrinter } from "@/src/features/printers/HomePrinterCard";
 import { useRole } from "@/src/features/members/useRole";
 import { router, type Href } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
-const serviceLinks: { title: string; icon: IconName }[] = [
-  { title: "Orders", icon: "orders" },
-  { title: "Menu", icon: "menu" },
-  { title: "Checkout", icon: "checkout" },
-];
+const serviceIcons = { Orders: "orders", Checkout: "checkout", Menu: "menu" } satisfies Record<string, IconName>;
+
+function isServiceAction(title: string): title is keyof typeof serviceIcons {
+  return Object.hasOwn(serviceIcons, title);
+}
 
 export default function DashboardScreen() {
-  const { member, hasPermission } = useRole();
+  const { member, businessId, hasPermission } = useRole();
   const { branch } = useBranch();
+  const offline = useOffline();
   if (!member) return null;
 
+  const branchName = branch?.name ?? "Flore D’Amore";
   const actions = dashboardActions.filter(action => hasPermission(action.permission));
-  const service = serviceLinks.flatMap(({ title, icon }) =>
-    actions.filter(action => action.title === title).map(action => ({ ...action, icon })),
-  );
-  const management = actions.filter(action => !serviceLinks.some(link => link.title === action.title));
-  const canCreateOrder = [PERMISSIONS.VIEW_ORDERS, PERMISSIONS.CREATE_ORDER, PERMISSIONS.UPDATE_ORDER].every(hasPermission);
-
   return (
     <StaffPage title="Home">
-      <StaffRow title={branch?.name ?? "Flore D’Amore"} description="Switch branch" onPress={() => router.push("/branches")} />
-      {canCreateOrder && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: "/(pos)/orders/[orderId]/add-items", params: { orderId: "new" } })}
-          style={({ pressed }) => [styles.newOrder, pressed && styles.pressed]}
-        >
-          <View style={styles.newOrderCopy}>
-            <Text style={styles.newOrderTitle}>New order</Text>
-            <Text style={styles.newOrderDescription}>Choose dishes to start an order</Text>
-          </View>
-          <View style={styles.newOrderIcon}><Text style={styles.plus}>+</Text></View>
-        </Pressable>
-      )}
-      {service.length > 0 && (
-        <>
-          <Text style={ui.section}>Café service</Text>
-          <View style={styles.grid}>
-            {service.map(action => (
-              <Pressable
-                accessibilityRole="button"
-                key={action.title}
-                onPress={() => router.navigate(action.route as Href)}
-                style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-              >
-                <View style={styles.tileTop}>
-                  <View style={styles.tileIcon}><StaffIcon name={action.icon} size={21} /></View>
-                  <Text style={styles.tileArrow}>›</Text>
-                </View>
-                <Text style={styles.tileTitle}>{action.title}</Text>
-                <Text style={styles.description}>{action.description}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </>
-      )}
-      {management.length > 0 && <Text style={ui.section}>Staff tools</Text>}
-      {management.map(action => (
-        <StaffRow key={action.title} title={action.title} description={action.description} onPress={() => router.push(action.route as Href)} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Switch branch. Current branch: ${branchName}`}
+        onPress={() => router.push("/branches")}
+        style={({ pressed }) => [styles.branch, pressed && styles.pressed]}
+      >
+        <View style={styles.branchCopy}>
+          <Text style={styles.branchLabel}>Current branch</Text>
+          <Text style={styles.branchName}>{branchName}</Text>
+        </View>
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.branchIcon}>
+          <StaffIcon name="switch-branch" size={20} />
+        </View>
+      </Pressable>
+      {businessId && <BranchOverview key={businessId} branchId={businessId} actions={actions} />}
+      {actions.some(action => !isServiceAction(action.title)) && <Text style={ui.section}>Staff tools</Text>}
+      {actions.filter(action => !isServiceAction(action.title)).map(action => (
+        <StaffRow key={action.title} title={action.title} description={offline ? "Internet connection required" : action.description} onPress={() => {
+          if (offline) Alert.alert("Internet connection required", `Reconnect to open ${action.title}.`);
+          else router.push(action.route as Href);
+        }} />
       ))}
     </StaffPage>
   );
 }
 
+function BranchOverview({ branchId, actions }: { branchId: string; actions: typeof dashboardActions }) {
+  const { hasPermission } = useRole();
+  const printerState = useHomePrinter(branchId);
+  const showOrders = hasPermission(PERMISSIONS.VIEW_ORDERS);
+  const showSales = hasPermission(PERMISSIONS.VIEW_BILLS);
+  const canEditOrder = hasPermission(PERMISSIONS.UPDATE_ORDER);
+  const canCreateOrder = showOrders && canEditOrder && hasPermission(PERMISSIONS.CREATE_ORDER);
+  const quickActions = actions.flatMap(action => isServiceAction(action.title) ? [{
+    title: action.title,
+    icon: serviceIcons[action.title],
+    onPress: () => router.navigate(action.route as Href),
+  }] : []);
+
+  return (
+    <>
+      {(showOrders || showSales) && <HomePrinterStatus printerState={printerState} />}
+      {(canCreateOrder || quickActions.length > 0) && (
+        <View style={styles.quickSection}>
+          <Text accessibilityRole="header" style={styles.section}>Quick actions</Text>
+          <View style={styles.quickActions}>
+            {canCreateOrder && (
+              <QuickAction title="New order" onPress={() => router.push({ pathname: "/(pos)/orders/[orderId]/add-items", params: { orderId: "new" } })} />
+            )}
+            {quickActions.map(action => <QuickAction key={action.title} {...action} />)}
+          </View>
+        </View>
+      )}
+      {(showOrders || showSales) && <TodayTotalsCard branchId={branchId} showOrders={showOrders} showSales={showSales} />}
+      {showOrders && canEditOrder && printerState.supported && <HomeKotControl printerState={printerState} />}
+    </>
+  );
+}
+
+function QuickAction({ title, icon, onPress }: { title: string; icon?: IconName; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.quickAction, pressed && styles.pressed]}>
+      <View style={[styles.quickIcon, !icon && styles.accent]}>
+        {icon ? <StaffIcon name={icon} size={22} /> : <Text style={styles.plus}>+</Text>}
+      </View>
+      <Text style={styles.quickTitle}>{title}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  newOrder: {
-    flexDirection: "row", alignItems: "center", gap: 12, padding: 18, minHeight: 92, borderRadius: 20,
-    backgroundColor: appearance.cream, borderWidth: 1, borderColor: appearance.gold,
-  },
-  newOrderCopy: { flex: 1, gap: 4 },
-  newOrderTitle: { color: appearance.background, fontFamily: appearance.displayFont, fontSize: 26 },
-  newOrderDescription: { color: appearance.olive, fontSize: 13, lineHeight: 18 },
-  newOrderIcon: {
-    width: 46, height: 46, alignItems: "center", justifyContent: "center", borderRadius: 15,
-    backgroundColor: appearance.background,
-  },
-  plus: { color: appearance.gold, fontSize: 26, lineHeight: 32 },
-  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 10, rowGap: 10 },
-  tile: {
-    flexBasis: "46%", flexGrow: 1, minHeight: 116, justifyContent: "center", padding: 14,
-    backgroundColor: appearance.surface, borderWidth: 1, borderColor: appearance.border, borderRadius: 17,
-  },
-  tileTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 },
-  tileIcon: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderRadius: 11, backgroundColor: appearance.background },
-  tileArrow: { color: appearance.gold, fontSize: 21 },
+  branch: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12, paddingHorizontal: 12, paddingVertical: 8, borderColor: appearance.border, borderWidth: 1, borderRadius: 14, backgroundColor: appearance.surface },
+  branchCopy: { flex: 1, gap: 3 },
+  branchLabel: { color: appearance.muted, fontSize: 12, fontWeight: "600" },
+  branchName: { color: appearance.cream, fontSize: 17, fontWeight: "700" },
+  branchIcon: { width: 36, height: 36, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: appearance.background },
+  section: { color: appearance.cream, fontSize: 19, fontFamily: appearance.displayFont },
+  quickSection: { gap: 10, marginTop: 6, marginBottom: 16 },
+  quickActions: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  quickAction: { flexGrow: 1, flexBasis: 70, alignItems: "center", justifyContent: "flex-start", gap: 8, paddingVertical: 6 },
+  quickIcon: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: appearance.surfaceRaised },
+  accent: { backgroundColor: appearance.gold },
+  plus: { color: appearance.background, fontSize: 29, lineHeight: 32 },
+  quickTitle: { color: appearance.cream, fontSize: 12, textAlign: "center", fontWeight: "600" },
   pressed: { opacity: 0.65 },
-  tileTitle: { color: appearance.cream, fontSize: 16, fontWeight: "700" },
-  description: { color: appearance.muted, fontSize: 13, lineHeight: 18, marginTop: 5 },
 });

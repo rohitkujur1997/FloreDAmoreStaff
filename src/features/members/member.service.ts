@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   serverTimestamp,
   setDoc,
@@ -47,7 +48,7 @@ export async function getBusinessMember(
   );
 
   const snapshot =
-    await getDoc(
+    await getDocFromServer(
       memberReference
     );
 

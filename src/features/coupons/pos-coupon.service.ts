@@ -1,3 +1,5 @@
+import { shouldUseLocalData } from "@/src/features/offline/connectivity";
+import { requireSyncedOrder, runPosTransaction } from "@/src/features/offline/pos-store";
 import { CUSTOMER_BILL_FIELDS } from "../customers/customer.types";
 import type { CafeOrder } from "../orders/order.types";
 import { discountedAddedTax, undiscountedOrderTax } from "../billing/receipt-tax";
@@ -355,6 +357,7 @@ export async function validateCouponForOrder({
 
   taxTotal: number;
 }): Promise<CouponValidationResult> {
+  if (shouldUseLocalData()) throw new Error("Connect to the internet to verify this coupon.");
   const normalizedToken =
     couponToken.trim();
 
@@ -827,6 +830,7 @@ export async function applyCouponToOrder({
    * ===================================================
    */
 
+  await requireSyncedOrder(doc(db, "businesses", businessId, "orders", orderId));
   await runTransaction(
     db,
     async (
@@ -1315,7 +1319,7 @@ export async function applyCouponToOrder({
 /** Removing a discount keeps the customer link so the paid bill still reaches their history. */
 export async function removeCouponFromOrder({ businessId, orderId }: { businessId: string; orderId: string }) {
   const reference = doc(db, "businesses", businessId, "orders", orderId);
-  await runTransaction(db, async transaction => {
+  await runPosTransaction(reference, async transaction => {
     const order = (await transaction.get(reference)).data();
     if (!order || order.businessId !== businessId) throw new Error("Order not found.");
     if (order.status !== "billing") throw new Error("Coupons can only be removed before payment.");

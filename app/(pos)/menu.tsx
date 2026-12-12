@@ -1,3 +1,4 @@
+import { useOffline } from "@/src/features/offline/useOffline";
 import { DishAvailability, DishDetails, DishPhoto } from "@/src/features/menu/DishDetails";
 import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
 import { MenuFilters } from "@/src/features/menu/MenuFilters";
@@ -65,6 +66,7 @@ function MenuContent() {
   } = useRole();
   const columns = useWindowDimensions().width >= 660 ? 2 : 1;
   const [selectedDish, setSelectedDish] = useState<MenuItem | null>(null);
+  const offline = useOffline();
   const canManage = hasPermission(PERMISSIONS.MANAGE_MENU);
   const [editor, setEditor] = useState<{ item: MenuItem | null } | null>(null);
   const [addingCategory, setAddingCategory] = useState(false);
@@ -229,7 +231,8 @@ function MenuContent() {
               onCategoryChange={setSelectedCategoryId}
               resultCount={visibleItems.length}
             />
-            {canManage && (
+            {canManage && offline && <Text style={styles.muted}>Reconnect to edit the menu.</Text>}
+            {canManage && !offline && (
               <View style={styles.toolbar}>
                 <View style={styles.tool}>
                   <FormButton label="Add dish" disabled={categories.length === 0} onPress={() => setEditor({ item: null })} />
@@ -293,7 +296,7 @@ function MenuContent() {
                     </View>
                     <Text accessibilityElementsHidden importantForAccessibility="no" style={styles.chevron}>›</Text>
                   </Pressable>
-                  {canManage && (
+                  {canManage && !offline && (
                     <View style={styles.actions}>
                       <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${item.name}`} onPress={() => setEditor({ item })} style={styles.edit}>
                         <Text style={styles.editLabel}>Edit</Text>
