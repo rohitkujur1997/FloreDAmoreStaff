@@ -1,4 +1,6 @@
-import { appearance } from '@/src/constants/appearance';
+import { useReducedMotion } from "react-native-reanimated";
+import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
+import { appearance, controls, layout, radius, space, textStyles, fontSize } from '@/src/constants/appearance';
 import { getTeamDirectory } from "@/src/features/members/member-directory.service";
 import {
   router,
@@ -65,6 +67,7 @@ type EditableRole =
 
 
 function MembersContent() {
+  const reduced = useReducedMotion();
   const { branch } = useBranch();
   const loadVersion = useRef(0);
   const [invitations, setInvitations] = useState<BusinessInvitation[]>([]);
@@ -533,48 +536,8 @@ function MembersContent() {
         }
       >
 
-        {/* BACK */}
-
-        <Pressable
-          onPress={() =>
-            router.back()
-          }
-        >
-          <Text
-            style={
-              styles.back
-            }
-          >
-            ‹ Back
-          </Text>
-        </Pressable>
-
-
-        {/* HEADER */}
-
-        <Text
-          style={
-            styles.eyebrow
-          }
-        >
-          TEAM
-        </Text>
-
-        <Text
-          style={
-            styles.title
-          }
-        >
-          Café Employees
-        </Text>
-
-        <Text
-          style={
-            styles.subtitle
-          }
-        >
-          {canManageMembers ? "Invite employees, assign roles and control access to the Flore D’Amore staff app." : "View your branch’s team and their roles. Contact the owner for invitations or access changes."}
-        </Text>
+        <WorkspaceHeader title="Team members" />
+        <Text style={textStyles.detail}>{canManageMembers ? "Invite staff and manage branch access." : "Ask the owner to invite staff or change roles."}</Text>
 
 
         {/* ADD EMPLOYEE */}
@@ -593,7 +556,7 @@ function MembersContent() {
               styles.addButtonText
             }
           >
-            + Invite Employee
+            Invite employee
           </Text>
         </Pressable>}
 
@@ -607,7 +570,7 @@ function MembersContent() {
             }
           >
             <ActivityIndicator
-              color={appearance.gold}
+              color={appearance.accent}
             />
 
             <Text
@@ -622,14 +585,13 @@ function MembersContent() {
 
 
         {!loading && <Pressable accessibilityRole="button" onPress={() => void loadMembers()} style={{ paddingVertical: 14 }}><Text style={styles.back}>Refresh team</Text></Pressable>}
-        {!loading && canManageMembers && <>
+        {!loading && canManageMembers && invitations.length > 0 && <>
           <Text style={[styles.employeeName, { marginTop: 18, marginBottom: 12 }]}>Pending invitations ({invitations.length})</Text>
-          {!invitations.length && <Text style={styles.subtitle}>No invitations waiting for activation.</Text>}
           {invitations.map(invitation => <View key={invitation.id} style={[styles.employeeCard, { marginBottom: 12 }]}>
             <Text style={styles.employeeName}>{invitation.name}</Text>
             <Text style={styles.email}>{invitation.email}</Text>
             <Text style={styles.subtitle}>{ROLE_LABELS[invitation.role]} · Awaiting employee activation</Text>
-            <Pressable accessibilityRole="button" style={{ paddingVertical: 14 }} onPress={() => void Share.share({ message: `You are invited to ${branch?.name ?? "Flore D'Amore"} as ${ROLE_LABELS[invitation.role]}. Open the Flore D'Amore Staff app and tap “Invited employee? Activate your account” on the sign-in screen. Use ${invitation.email}. Create an account if needed, verify your email, then tap “Activate branch access”. If you already have an account, sign in or use “Forgot password?”. Choose ${branch?.name ?? "the invited branch"} in the branch picker if needed.` }).catch(() => Alert.alert("Unable to share", "Ask the employee to activate their invitation in the staff app using the email shown here."))}>
+            <Pressable accessibilityRole="button" style={{ paddingVertical: 14 }} onPress={() => void Share.share({ message: `You are invited to ${branch?.name ?? "Flore D'Amore"} as ${ROLE_LABELS[invitation.role]}. Open the Flore D'Amore Staff app and tap “Activate an invitation” on the sign-in screen. Use ${invitation.email}. Create an account if needed, verify your email, then tap “Activate branch access”. If you already have an account, sign in or use “Forgot password?”. Choose ${branch?.name ?? "the invited branch"} in the branch picker if needed.` }).catch(() => Alert.alert("Unable to share", "Ask the employee to activate their invitation in the staff app using the email shown here."))}>
               <Text style={styles.back}>Share activation instructions</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => Alert.alert("Cancel invitation?", `${invitation.name} will no longer be able to activate this branch invitation. Their login account is not deleted.`, [
@@ -638,7 +600,7 @@ function MembersContent() {
                 try { await cancelBusinessInvitation(businessId!, invitation.id); await loadMembers(); }
                 catch (error) { Alert.alert("Unable to cancel", error instanceof Error ? error.message : "Please retry."); }
               })(); } },
-            ])}><Text style={{ color: "#E7A0A0", paddingVertical: 10 }}>Cancel invitation</Text></Pressable>
+            ])}><Text style={{ color: appearance.error, paddingVertical: 10 }}>Cancel invitation</Text></Pressable>
           </View>)}
         </>}
 
@@ -752,49 +714,11 @@ function MembersContent() {
                         </Text>
 
 
-                        <View
-                          style={[
-                            styles.roleBadge,
-
-                            employee.role ===
-                              "owner" &&
-                              styles.ownerBadge,
-
-                            employee.role ===
-                              "manager" &&
-                              styles.managerBadge,
-                          ]}
-                        >
-                          <Text
-                            style={
-                              styles.roleText
-                            }
-                          >
-                            {
-                              ROLE_LABELS[
-                                employee.role
-                              ]
-                            }
-                          </Text>
-                        </View>
+                        <Text style={styles.roleText}>{ROLE_LABELS[employee.role]}</Text>
 
                       </View>
 
                     </View>
-
-
-                    {/* OWNER */}
-
-                    {isOwner ? (
-                      <Text
-                        style={
-                          styles.ownerHint
-                        }
-                      >
-                        Primary café owner
-                      </Text>
-                    ) : null}
-
 
                     {/* ACTIONS */}
 
@@ -896,7 +820,7 @@ function MembersContent() {
 
         transparent
 
-        animationType="slide"
+        animationType={reduced ? "fade" : "slide"}
 
         onRequestClose={
           closeModal
@@ -983,7 +907,7 @@ function MembersContent() {
 
                 placeholder="Employee name"
 
-                placeholderTextColor="#66756B"
+                placeholderTextColor={appearance.muted}
 
                 style={
                   styles.input
@@ -1024,7 +948,7 @@ function MembersContent() {
 
                 placeholder="employee@example.com"
 
-                placeholderTextColor="#66756B"
+                placeholderTextColor={appearance.muted}
 
                 style={
                   styles.input
@@ -1165,7 +1089,7 @@ function MembersContent() {
                 >
                   {saving ? (
                     <ActivityIndicator
-                      color={appearance.background}
+                      color={appearance.onAccent}
                     />
                   ) : (
                     <Text
@@ -1263,52 +1187,36 @@ const styles =
     },
 
     container: {
-      padding: 22,
-      paddingBottom: 60,
+      width: "100%", maxWidth: layout.page, alignSelf: "center",
+      paddingHorizontal: space.gutter, paddingBottom: space.section,
     },
 
     back: {
-      color: appearance.gold,
-      fontSize: 16,
+      color: appearance.accent,
+      fontSize: fontSize.body,
       fontWeight: "700",
       paddingVertical: 10,
     },
 
-    eyebrow: {
-      color: appearance.gold,
-      fontSize: 11,
-      fontWeight: "700",
-      letterSpacing: 2,
-      marginTop: 17,
-    },
-
-    title: {
-      fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 30,
-      fontWeight: '400',
-      marginTop: 8,
-    },
-
     subtitle: {
       color: appearance.muted,
-      fontSize: 14,
+      fontSize: fontSize.detail,
       lineHeight: 21,
       marginTop: 7,
     },
 
     addButton: {
       height: 52,
-      backgroundColor: appearance.gold,
-      borderRadius: 14,
+      backgroundColor: appearance.accent,
+      borderRadius: radius.control,
       alignItems: "center",
       justifyContent: "center",
       marginTop: 24,
     },
 
     addButtonText: {
-      color: appearance.background,
-      fontSize: 15,
+      color: appearance.onAccent,
+      fontSize: fontSize.detail,
       fontWeight: "800",
     },
 
@@ -1328,16 +1236,10 @@ const styles =
       marginTop: 22,
     },
 
-    employeeCard: {
-      backgroundColor: appearance.surface,
-      borderWidth: 1,
-      borderColor: appearance.border,
-      borderRadius: 16,
-      padding: 16,
-    },
+    employeeCard: { ...controls.divider, paddingVertical: space.lg, gap: space.xs },
 
     employeeDisabled: {
-      opacity: 0.58,
+      opacity: 0.9,
     },
 
     employeeHeader: {
@@ -1349,15 +1251,15 @@ const styles =
       width: 44,
       height: 44,
       borderRadius: 22,
-      backgroundColor: appearance.gold,
+      backgroundColor: appearance.accent,
       alignItems: "center",
       justifyContent: "center",
       marginRight: 13,
     },
 
     avatarText: {
-      color: appearance.background,
-      fontSize: 18,
+      color: appearance.onAccent,
+      fontSize: fontSize.item,
       fontWeight: "900",
     },
 
@@ -1373,60 +1275,33 @@ const styles =
     },
 
     employeeName: {
-      color: appearance.cream,
-      fontSize: 16,
+      color: appearance.text,
+      fontSize: fontSize.body,
       fontWeight: "800",
     },
 
     email: {
       color: appearance.muted,
-      fontSize: 12,
+      fontSize: fontSize.caption,
       marginTop: 4,
     },
 
-    roleBadge: {
-      alignSelf: "flex-start",
-      backgroundColor: appearance.border,
-      borderRadius: 20,
-      paddingHorizontal: 9,
-      paddingVertical: 4,
-      marginTop: 9,
-    },
-
-    ownerBadge: {
-      backgroundColor: "#725A29",
-    },
-
-    managerBadge: {
-      backgroundColor: "#315544",
-    },
-
-    roleText: {
-      color: appearance.cream,
-      fontSize: 10,
-      fontWeight: "800",
-      textTransform: "uppercase",
-    },
+    roleText: { ...textStyles.detail, marginTop: space.xs, color: appearance.accent },
 
     disabledBadge: {
       borderWidth: 1,
-      borderColor: "#A65B50",
-      borderRadius: 20,
+      borderColor: appearance.error,
+      borderRadius: radius.panel,
       paddingHorizontal: 7,
       paddingVertical: 3,
     },
 
     disabledBadgeText: {
-      color: "#C8786D",
-      fontSize: 8,
+      color: appearance.error,
+      fontSize: fontSize.caption,
       fontWeight: "800",
     },
 
-    ownerHint: {
-      color: "#776B58",
-      fontSize: 10,
-      marginTop: 12,
-    },
 
     actions: {
       flexDirection: "row",
@@ -1437,49 +1312,43 @@ const styles =
     secondaryButton: {
       flex: 1,
       borderWidth: 1,
-      borderColor: appearance.gold,
-      borderRadius: 11,
+      borderColor: appearance.accent,
+      borderRadius: radius.control,
       alignItems: "center",
       paddingVertical: 10,
     },
 
     secondaryButtonText: {
-      color: appearance.gold,
+      color: appearance.accent,
       fontWeight: "700",
-      fontSize: 12,
+      fontSize: fontSize.caption,
     },
 
     enableButton: {
-      borderColor: "#63A579",
+      borderColor: appearance.success,
     },
 
     enableText: {
-      color: "#76BF8B",
+      color: appearance.success,
     },
 
-    emptyCard: {
-      backgroundColor: appearance.surface,
-      borderRadius: 15,
-      alignItems: "center",
-      padding: 24,
-      marginTop: 20,
-    },
+    emptyCard: { paddingVertical: space.xl, alignItems: "flex-start" },
 
     emptyTitle: {
       fontFamily: appearance.displayFont,
-      color: appearance.cream,
+      color: appearance.text,
       fontWeight: '400',
     },
 
     modalBackdrop: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.68)",
+      backgroundColor: appearance.scrim,
       justifyContent: "flex-end",
     },
 
     modal: {
       maxHeight: "90%",
-      backgroundColor: "#0B2418",
+      backgroundColor: appearance.background,
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       padding: 22,
@@ -1487,8 +1356,8 @@ const styles =
     },
 
     modalTitle: {
-      color: appearance.cream,
-      fontSize: 22,
+      color: appearance.text,
+      fontSize: fontSize.section,
       fontWeight: "800",
       marginBottom: 18,
     },
@@ -1497,42 +1366,33 @@ const styles =
       backgroundColor: appearance.surface,
       borderWidth: 1,
       borderColor: appearance.border,
-      borderRadius: 12,
+      borderRadius: radius.control,
       padding: 13,
       marginBottom: 5,
     },
 
     inviteInfoTitle: {
-      color: appearance.gold,
-      fontSize: 12,
+      color: appearance.accent,
+      fontSize: fontSize.caption,
       fontWeight: "800",
     },
 
     inviteInfoText: {
       color: appearance.muted,
-      fontSize: 11,
+      fontSize: fontSize.caption,
       lineHeight: 17,
       marginTop: 5,
     },
 
     inputLabel: {
-      color: "#D4C8B5",
-      fontSize: 12,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       fontWeight: "700",
       marginTop: 14,
       marginBottom: 7,
     },
 
-    input: {
-      height: 52,
-      borderWidth: 1,
-      borderColor: appearance.border,
-      borderRadius: 12,
-      backgroundColor: appearance.surface,
-      color: "#FFFFFF",
-      paddingHorizontal: 14,
-      fontSize: 14,
-    },
+    input: { ...controls.field,  },
 
     roleOptions: {
       flexDirection: "row",
@@ -1543,14 +1403,14 @@ const styles =
       flex: 1,
       borderWidth: 1,
       borderColor: appearance.border,
-      borderRadius: 12,
+      borderRadius: radius.control,
       alignItems: "center",
       paddingVertical: 13,
     },
 
     roleOptionSelected: {
-      borderColor: appearance.gold,
-      backgroundColor: "#173523",
+      borderColor: appearance.accent,
+      backgroundColor: appearance.surfaceRaised,
     },
 
     roleOptionText: {
@@ -1559,25 +1419,25 @@ const styles =
     },
 
     roleOptionTextSelected: {
-      color: appearance.gold,
+      color: appearance.accent,
     },
 
     roleDescription: {
       backgroundColor: appearance.surface,
-      borderRadius: 12,
+      borderRadius: radius.control,
       padding: 13,
       marginTop: 12,
     },
 
     roleDescriptionTitle: {
-      color: appearance.cream,
-      fontSize: 12,
+      color: appearance.text,
+      fontSize: fontSize.caption,
       fontWeight: "800",
     },
 
     roleDescriptionText: {
       color: appearance.muted,
-      fontSize: 11,
+      fontSize: fontSize.caption,
       lineHeight: 16,
       marginTop: 4,
     },
@@ -1592,8 +1452,8 @@ const styles =
       flex: 1,
       height: 50,
       borderWidth: 1,
-      borderColor: "#53645A",
-      borderRadius: 12,
+      borderColor: appearance.border,
+      borderRadius: radius.control,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -1606,14 +1466,14 @@ const styles =
     saveButton: {
       flex: 1,
       height: 50,
-      backgroundColor: appearance.gold,
-      borderRadius: 12,
+      backgroundColor: appearance.accent,
+      borderRadius: radius.control,
       alignItems: "center",
       justifyContent: "center",
     },
 
     saveButtonText: {
-      color: appearance.background,
+      color: appearance.onAccent,
       fontWeight: "800",
     },
 

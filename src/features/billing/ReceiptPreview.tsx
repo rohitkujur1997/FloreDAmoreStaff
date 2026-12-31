@@ -1,13 +1,16 @@
+import { useReducedMotion } from "react-native-reanimated";
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
 import { BluetoothPrinterSetup } from '../printers/BluetoothPrinterSetup';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { appearance } from '@/src/constants/appearance';
+import { appearance, layout, radius, textStyles } from '@/src/constants/appearance';
 import { FormButton } from '@/src/components/forms/EditorForm';
 import type { PrintableBill } from './bill.types';
 import { chooseAirPrinter, loadPrinterSettings, printReceipt, savePrinterSettings, shareReceiptPdf, type ReceiptPrinterSettings } from '../printers/printer.service';
 
 export function ReceiptPreview({ bill, businessId, onClose }: { bill: PrintableBill; businessId: string; onClose: () => void }) {
+  const reduced = useReducedMotion();
   const [settings, setSettings] = useState<ReceiptPrinterSettings>({ paperWidth: 58 });
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,16 +39,16 @@ export function ReceiptPreview({ bill, businessId, onClose }: { bill: PrintableB
   const row = (label: string, value: string, total = false) => <View key={label} style={[styles.row, total && styles.total]}>
     <Text style={[styles.ink, { flex: 1 }, total && styles.totalText]}>{label}</Text><Text style={[styles.ink, styles.number, total && styles.totalText]}>{value}</Text>
   </View>;
-  return <Modal animationType="slide" onRequestClose={() => { if (!lock.current) onClose(); }}>
+  return <Modal animationType={reduced ? "fade" : "slide"} onRequestClose={() => { if (!lock.current) onClose(); }}>
     <SafeAreaView style={styles.screen}>
-      <View style={styles.header}><View style={{ flex: 1 }}><Text style={styles.eyebrow}>FLORE D’AMORE · BILLING</Text><Text style={styles.title}>Receipt & printing</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close receipt" disabled={busy} onPress={onClose} style={styles.close}><Text style={{ color: appearance.gold, fontSize: 24 }}>×</Text></Pressable>
+      <View style={styles.header}><View style={{ flex: 1 }}><Text style={styles.title}>Receipt & printing</Text></View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close receipt" disabled={busy} onPress={onClose} style={styles.close}><StaffIcon name="close" size={22} /></Pressable>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.controls}>{([58, 80] as const).map(width => <Pressable key={width} accessibilityRole="radio" accessibilityState={{ checked: settings.paperWidth === width, disabled: busy || !ready }} disabled={busy || !ready}
           onPress={() => { void run(async () => { await updateSettings({ ...settings, paperWidth: width }); return `${width} mm paper selected.`; }); }}
-          style={[styles.chip, settings.paperWidth === width && styles.selectedChip]}><Text style={{ color: settings.paperWidth === width ? appearance.background : appearance.cream }}>{width} mm</Text></Pressable>)}
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: help }} onPress={() => setHelp(!help)} style={styles.chip}><Text style={{ color: appearance.gold }}>Printer setup</Text></Pressable>
+          style={[styles.chip, settings.paperWidth === width && styles.selectedChip]}><Text style={{ color: settings.paperWidth === width ? appearance.onAccent : appearance.text }}>{width} mm</Text></Pressable>)}
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: help }} onPress={() => setHelp(!help)} style={styles.chip}><Text style={{ color: appearance.accent }}>Printer setup</Text></Pressable>
         </View>
         {help && <View style={styles.help}>
           <BluetoothPrinterSetup settings={settings} update={updateSettings} busy={busy || !ready} run={run} />
@@ -104,7 +107,7 @@ export function ReceiptPreview({ bill, businessId, onClose }: { bill: PrintableB
       <View style={styles.printBar}>
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         {!!message && <Text accessibilityLiveRegion="polite" style={styles.helpText}>{message}</Text>}
-        {busy && <ActivityIndicator color={appearance.gold} />}
+        {busy && <ActivityIndicator color={appearance.accent} />}
         <FormButton
           label={busy ? 'Please wait…' : settings.connection === 'bluetooth' ? 'Print via Bluetooth' : 'Print bill'}
           disabled={busy || !ready}
@@ -118,20 +121,20 @@ export function ReceiptPreview({ bill, businessId, onClose }: { bill: PrintableB
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: appearance.background },
   header: { padding: 20, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: appearance.border },
-  eyebrow: { color: appearance.gold, fontSize: 9, letterSpacing: 2 }, title: { color: appearance.cream, fontSize: 26, fontFamily: appearance.displayFont, marginTop: 8 },
+  title: textStyles.title,
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   scroll: { flex: 1 },
-  printBar: { width: '100%', maxWidth: 650, alignSelf: 'center', borderTopWidth: 1, borderTopColor: appearance.border, paddingHorizontal: 18, paddingVertical: 10, gap: 8 },
-  content: { padding: 18, gap: 16, width: '100%', maxWidth: 650, alignSelf: 'center', paddingBottom: 32 },
-  controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, chip: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: appearance.border }, selectedChip: { backgroundColor: appearance.gold },
-  help: { backgroundColor: appearance.surface, borderRadius: 16, padding: 16, gap: 12 }, helpTitle: { color: appearance.cream, fontSize: 17, fontWeight: '600' }, helpText: { color: appearance.muted, fontSize: 13, lineHeight: 20 }, error: { color: '#FFB4AB', lineHeight: 21 },
-  paper: { width: '100%', alignSelf: 'center', backgroundColor: '#FFFEFA', padding: 18, borderRadius: 3 },
-  cafe: { color: '#18251E', fontSize: 21, fontFamily: appearance.displayFont, textAlign: 'center', marginBottom: 8 },
-  center: { color: '#333333', fontSize: 11, textAlign: 'center', lineHeight: 17 }, invoice: { color: '#111111', fontWeight: '700', letterSpacing: 1.3, textAlign: 'center', fontSize: 11, marginTop: 16 },
-  divider: { borderTopWidth: 1, borderColor: '#BBBBAF', borderStyle: 'dashed', marginVertical: 12 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginVertical: 4 }, ink: { color: '#222222', fontSize: 11, lineHeight: 17 }, number: { textAlign: 'right', fontVariant: ['tabular-nums'], flexShrink: 1 },
-  itemRow: { flexDirection: 'row', gap: 6, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DCDCD3' }, tableHead: { color: '#555555', fontSize: 9, fontWeight: '700' },
+  printBar: { width: '100%', maxWidth: layout.page, alignSelf: 'center', borderTopWidth: 1, borderTopColor: appearance.border, paddingHorizontal: 18, paddingVertical: 10, gap: 8 },
+  content: { padding: 18, gap: 16, width: '100%', maxWidth: layout.page, alignSelf: 'center', paddingBottom: 32 },
+  controls: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 }, chip: { minHeight: layout.target, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.control, borderWidth: 1, borderColor: appearance.border }, selectedChip: { backgroundColor: appearance.accent },
+  help: { backgroundColor: appearance.surface, borderRadius: radius.panel, padding: 16, gap: 12 }, helpTitle: { color: appearance.text, fontSize: 17, fontWeight: '600' }, helpText: { color: appearance.muted, fontSize: 13, lineHeight: 20 }, error: { color: appearance.error, lineHeight: 21 },
+  paper: { width: '100%', alignSelf: 'center', backgroundColor: appearance.paper, padding: 18, borderRadius: 3 },
+  cafe: { color: appearance.ink, fontSize: 21, fontFamily: appearance.displayFont, textAlign: 'center', marginBottom: 8 },
+  center: { color: appearance.ink, fontSize: 11, textAlign: 'center', lineHeight: 17 }, invoice: { color: appearance.ink, fontWeight: '700', letterSpacing: 1.3, textAlign: 'center', fontSize: 11, marginTop: 16 },
+  divider: { borderTopWidth: 1, borderColor: appearance.olive, borderStyle: 'dashed', marginVertical: 12 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginVertical: 4 }, ink: { color: appearance.ink, fontSize: 11, lineHeight: 17 }, number: { textAlign: 'right', fontVariant: ['tabular-nums'], flexShrink: 1 },
+  itemRow: { flexDirection: 'row', gap: 6, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: appearance.olive }, tableHead: { color: appearance.olive, fontSize: 9, fontWeight: '700' },
   itemName: { flex: 2 }, qty: { flex: 0.55, textAlign: 'right' }, price: { flex: 1, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  total: { borderTopWidth: 2, borderBottomWidth: 2, borderColor: '#18251E', paddingVertical: 12, marginTop: 8 }, totalText: { fontSize: 16, lineHeight: 22, fontWeight: '800' },
-  note: { color: '#555555', fontSize: 10, lineHeight: 16, marginTop: 10 }, thanks: { textAlign: 'center', color: '#18251E', fontWeight: '700', fontSize: 12, marginTop: 22, marginBottom: 4 },
+  total: { borderTopWidth: 2, borderBottomWidth: 2, borderColor: appearance.ink, paddingVertical: 12, marginTop: 8 }, totalText: { fontSize: 16, lineHeight: 22, fontWeight: '800' },
+  note: { color: appearance.olive, fontSize: 10, lineHeight: 16, marginTop: 10 }, thanks: { textAlign: 'center', color: appearance.ink, fontWeight: '700', fontSize: 12, marginTop: 22, marginBottom: 4 },
 });

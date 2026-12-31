@@ -1,6 +1,7 @@
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { appearance } from "@/src/constants/appearance";
+import { appearance, controls, layout, space, textStyles } from "@/src/constants/appearance";
 import type { MenuCategory } from "./menu.types";
 
 interface MenuFiltersProps {
@@ -21,13 +22,13 @@ export function MenuFilters({
   return (
     <View style={styles.container}>
       <View style={styles.search}>
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={appearance.gold} strokeWidth={1.8} strokeLinecap="round">
+        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={appearance.accent} strokeWidth={1.8} strokeLinecap="round">
           <Circle cx={10.5} cy={10.5} r={6} />
           <Path d="m15 15 4 4" />
         </Svg>
         <TextInput
           accessibilityLabel="Search dishes"
-          placeholder="Search dishes"
+          placeholder="Search dishes or ingredients"
           placeholderTextColor={appearance.muted}
           style={styles.input}
           value={search}
@@ -37,7 +38,7 @@ export function MenuFilters({
         />
         {search.length > 0 && (
           <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onSearch("")} style={styles.clear}>
-            <Text style={styles.clearText}>×</Text>
+            <StaffIcon name="close" size={18} />
           </Pressable>
         )}
       </View>
@@ -68,21 +69,14 @@ export function MenuFilters({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 10, marginBottom: 12 },
-  search: {
-    height: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 14, paddingRight: 4,
-    backgroundColor: appearance.surface, borderWidth: 1, borderColor: appearance.border, borderRadius: 14,
-  },
-  input: { flex: 1, height: "100%", color: appearance.cream, fontSize: 16, paddingVertical: 0 },
-  clear: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  clearText: { color: appearance.cream, fontSize: 24 },
-  categories: { gap: 8 },
-  category: {
-    minHeight: 44, justifyContent: "center", paddingHorizontal: 13, borderRadius: 12,
-    backgroundColor: appearance.surface, borderWidth: 1, borderColor: appearance.border,
-  },
-  selected: { backgroundColor: appearance.gold, borderColor: appearance.gold },
-  label: { color: appearance.cream, fontSize: 13, fontWeight: "600" },
-  selectedLabel: { color: appearance.background },
-  results: { minHeight: 44, textAlignVertical: "center", lineHeight: 20, paddingVertical: 12, color: appearance.muted, fontSize: 13 },
+  container: { gap: space.xs, marginBottom: space.lg },
+  search: { borderWidth: 1, borderColor: appearance.fieldBorder, flexDirection: "row", alignItems: "center", gap: space.sm, paddingLeft: space.lg, backgroundColor: appearance.surface, borderRadius: controls.field.borderRadius },
+  input: { ...textStyles.body, flex: 1, minHeight: layout.button, paddingRight: space.sm },
+  clear: { width: layout.target, height: layout.target, alignItems: "center", justifyContent: "center" },
+  categories: { gap: space.gutter },
+  category: { minHeight: layout.target, justifyContent: "center", borderBottomWidth: 2, borderColor: "transparent" },
+  selected: { borderColor: appearance.accent },
+  label: { ...textStyles.detail, fontWeight: "600" },
+  selectedLabel: { color: appearance.accent },
+  results: { ...textStyles.detail, minHeight: layout.target, paddingVertical: space.md },
 });

@@ -1,4 +1,5 @@
-import { appearance } from '@/src/constants/appearance';
+import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
+import { appearance, layout, radius, space, textStyles, fontSize } from '@/src/constants/appearance';
 import {
   router,
 } from "expo-router";
@@ -1186,57 +1187,8 @@ function FlyersContent() {
 
         keyboardShouldPersistTaps="handled"
       >
-        {/* BACK */}
-
-        <Pressable
-          disabled={
-            generatingPdf
-          }
-
-          onPress={() =>
-            router.back()
-          }
-        >
-          <Text
-            style={
-              styles.back
-            }
-          >
-            ‹ Back
-          </Text>
-        </Pressable>
-
-
-        {/* HEADER */}
-
-        <Text
-          style={
-            styles.eyebrow
-          }
-        >
-          FLYERS
-        </Text>
-
-
-        <Text
-          style={
-            styles.title
-          }
-        >
-          Flyer Generator
-        </Text>
-
-
-        <Text
-          style={
-            styles.subtitle
-          }
-        >
-          Upload your finished flyer,
-          select the QR area, choose a
-          coupon batch and configure the
-          printable page layout.
-        </Text>
+        <WorkspaceHeader title="Flyer PDF" backDisabled={generatingPdf} />
+        <Text style={textStyles.detail}>Choose artwork and place a QR code before selecting a coupon batch.</Text>
 
 
         {/* =================================================
@@ -1248,7 +1200,7 @@ function FlyersContent() {
             styles.sectionTitle
           }
         >
-          1. Flyer Template
+          1. Flyer artwork
         </Text>
 
 
@@ -1259,7 +1211,7 @@ function FlyersContent() {
             }
           >
             <ActivityIndicator
-              color={appearance.gold}
+              color={appearance.accent}
             />
 
             <Text
@@ -1280,22 +1232,14 @@ function FlyersContent() {
               styles.emptyCard
             }
           >
-            <Text
-              style={
-                styles.emptyTitle
-              }
-            >
-              Upload your flyer
-            </Text>
+
 
             <Text
               style={
                 styles.emptyDescription
               }
             >
-              Choose your final JPG or
-              PNG artwork. The original
-              design is preserved.
+              Choose a JPG or PNG. The original file stays unchanged.
             </Text>
 
             <Pressable
@@ -1312,7 +1256,7 @@ function FlyersContent() {
                   styles.primarySmallButtonText
                 }
               >
-                Choose Flyer Image
+                Choose image
               </Text>
             </Pressable>
           </View>
@@ -1540,7 +1484,7 @@ function FlyersContent() {
                 }
               >
                 <ActivityIndicator
-                  color={appearance.gold}
+                  color={appearance.accent}
                 />
 
                 <Text
@@ -1658,7 +1602,7 @@ function FlyersContent() {
                         loadingCoupons ? (
                           <ActivityIndicator
                             size="small"
-                            color={appearance.gold}
+                            color={appearance.accent}
                           />
                         ) : (
                           <Text
@@ -1705,7 +1649,7 @@ function FlyersContent() {
                           >
                             <ActivityIndicator
                               size="small"
-                              color="#E38B80"
+                              color={appearance.error}
                             />
 
                             <Text
@@ -1740,7 +1684,7 @@ function FlyersContent() {
                 }
               >
                 <ActivityIndicator
-                  color={appearance.gold}
+                  color={appearance.accent}
                 />
 
                 <Text
@@ -2544,7 +2488,7 @@ function FlyersContent() {
                   }
                 >
                   <ActivityIndicator
-                    color={appearance.background}
+                    color={appearance.onAccent}
                   />
 
                   <Text
@@ -2759,11 +2703,8 @@ const styles =
 
 
     container: {
-      padding:
-        22,
-
-      paddingBottom:
-        70,
+      width: "100%", maxWidth: layout.page, alignSelf: "center",
+      paddingHorizontal: space.gutter, paddingBottom: space.section,
     },
 
 
@@ -2771,76 +2712,12 @@ const styles =
      * HEADER
      */
 
-    back: {
-      color:
-        appearance.gold,
-
-      fontSize:
-        16,
-
-      fontWeight:
-        "700",
-
-      paddingVertical:
-        10,
-    },
-
-
-    eyebrow: {
-      color:
-        appearance.gold,
-
-      fontSize:
-        11,
-
-      fontWeight:
-        "700",
-
-      letterSpacing:
-        2,
-
-      marginTop:
-        17,
-    },
-
-
-    title: {
-      fontFamily: appearance.displayFont,
-      color:
-        appearance.cream,
-
-      fontSize:
-        30,
-
-      fontWeight: '400',
-
-      marginTop:
-        8,
-    },
-
-
-    subtitle: {
-      color:
-        appearance.muted,
-
-      fontSize:
-        14,
-
-      lineHeight:
-        21,
-
-      marginTop:
-        7,
-    },
-
-
     sectionTitle: {
       fontFamily: appearance.displayFont,
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        19,
+      fontSize: fontSize.item,
 
       fontWeight: '400',
 
@@ -2872,8 +2749,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       marginLeft:
         9,
@@ -2884,63 +2760,28 @@ const styles =
      * TEMPLATE
      */
 
-    emptyCard: {
-      backgroundColor:
-        appearance.surface,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        appearance.border,
-
-      borderRadius:
-        16,
-
-      padding:
-        22,
-
-      alignItems:
-        "center",
-    },
+    emptyCard: { paddingVertical: space.xl, alignItems: "flex-start" },
 
 
     emptyTitle: {
       fontFamily: appearance.displayFont,
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        17,
+      fontSize: fontSize.body,
 
       fontWeight: '400',
     },
 
 
-    emptyDescription: {
-      color:
-        appearance.muted,
-
-      fontSize:
-        13,
-
-      lineHeight:
-        19,
-
-      textAlign:
-        "center",
-
-      marginTop:
-        7,
-    },
+    emptyDescription: { ...textStyles.detail, marginTop: space.sm },
 
 
     primarySmallButton: {
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius:
-        12,
+      borderRadius: radius.control,
 
       paddingHorizontal:
         18,
@@ -2955,7 +2796,7 @@ const styles =
 
     primarySmallButtonText: {
       color:
-        appearance.background,
+        appearance.onAccent,
 
       fontWeight:
         "800",
@@ -2972,8 +2813,7 @@ const styles =
       borderColor:
         appearance.border,
 
-      borderRadius:
-        16,
+      borderRadius: radius.panel,
 
       padding:
         18,
@@ -2982,10 +2822,9 @@ const styles =
 
     templateName: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        16,
+      fontSize: fontSize.body,
 
       fontWeight:
         "800",
@@ -2996,8 +2835,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       marginTop:
         5,
@@ -3024,10 +2862,9 @@ const styles =
         1,
 
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius:
-        12,
+      borderRadius: radius.control,
 
       alignItems:
         "center",
@@ -3042,10 +2879,9 @@ const styles =
 
     outlineButtonText: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "700",
@@ -3057,10 +2893,9 @@ const styles =
 
     removeText: {
       color:
-        "#B46B62",
+        appearance.error,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       textAlign:
         "center",
@@ -3082,10 +2917,9 @@ const styles =
         1,
 
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius:
-        16,
+      borderRadius: radius.panel,
 
       padding:
         16,
@@ -3094,10 +2928,9 @@ const styles =
 
     editorTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        17,
+      fontSize: fontSize.body,
 
       fontWeight:
         "800",
@@ -3108,8 +2941,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       lineHeight:
         18,
@@ -3142,10 +2974,9 @@ const styles =
         1,
 
       borderColor:
-        "#51635A",
+        appearance.border,
 
-      borderRadius:
-        12,
+      borderRadius: radius.control,
 
       alignItems:
         "center",
@@ -3169,10 +3000,9 @@ const styles =
         1,
 
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius:
-        12,
+      borderRadius: radius.control,
 
       alignItems:
         "center",
@@ -3184,7 +3014,7 @@ const styles =
 
     saveButtonText: {
       color:
-        appearance.background,
+        appearance.onAccent,
 
       fontWeight:
         "800",
@@ -3211,8 +3041,7 @@ const styles =
       borderColor:
         appearance.border,
 
-      borderRadius:
-        15,
+      borderRadius: radius.control,
 
       overflow:
         "hidden",
@@ -3262,10 +3091,9 @@ const styles =
 
     deleteBatchText: {
       color:
-        "#E38B80",
+        appearance.error,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "700",
@@ -3285,7 +3113,7 @@ const styles =
 
     batchCardSelected: {
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
       backgroundColor:
         appearance.surfaceRaised,
@@ -3300,10 +3128,9 @@ const styles =
 
     batchName: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        15,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "700",
@@ -3314,8 +3141,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       marginTop:
         4,
@@ -3324,10 +3150,9 @@ const styles =
 
     arrow: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        27,
+      fontSize: fontSize.title,
     },
 
 
@@ -3339,8 +3164,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       marginBottom:
         2,
@@ -3382,10 +3206,9 @@ const styles =
         1,
 
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius:
-        13,
+      borderRadius: radius.control,
 
       paddingVertical:
         13,
@@ -3394,7 +3217,7 @@ const styles =
 
     navText: {
       color:
-        appearance.gold,
+        appearance.accent,
 
       fontWeight:
         "700",
@@ -3411,8 +3234,7 @@ const styles =
       backgroundColor:
         appearance.surface,
 
-      borderRadius:
-        14,
+      borderRadius: radius.control,
 
       borderWidth:
         1,
@@ -3430,7 +3252,7 @@ const styles =
 
     qrInformationTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
       fontWeight:
         "700",
@@ -3441,8 +3263,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        11,
+      fontSize: fontSize.caption,
 
       lineHeight:
         17,
@@ -3454,10 +3275,9 @@ const styles =
 
     displayCode: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        14,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -3475,8 +3295,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       lineHeight:
         18,
@@ -3493,8 +3312,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        10,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "800",
@@ -3541,8 +3359,7 @@ const styles =
       borderColor:
         appearance.border,
 
-      borderRadius:
-        13,
+      borderRadius: radius.control,
 
       paddingVertical:
         12,
@@ -3560,7 +3377,7 @@ const styles =
 
     optionButtonSelected: {
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
       backgroundColor:
         appearance.surfaceRaised,
@@ -3569,10 +3386,9 @@ const styles =
 
     optionButtonTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        14,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -3584,7 +3400,7 @@ const styles =
 
     optionButtonTitleSelected: {
       color:
-        appearance.gold,
+        appearance.accent,
     },
 
 
@@ -3592,8 +3408,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        10,
+      fontSize: fontSize.caption,
 
       lineHeight:
         14,
@@ -3613,14 +3428,13 @@ const styles =
       padding:
         16,
 
-      borderRadius:
-        15,
+      borderRadius: radius.control,
 
       borderWidth:
         1,
 
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
       backgroundColor:
         appearance.surfaceRaised,
@@ -3629,10 +3443,9 @@ const styles =
 
     recommendationEyebrow: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        9,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "800",
@@ -3644,10 +3457,9 @@ const styles =
 
     recommendationTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        18,
+      fontSize: fontSize.item,
 
       fontWeight:
         "800",
@@ -3659,10 +3471,9 @@ const styles =
 
     recommendationText: {
       color:
-        "#AEB9B1",
+        appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       lineHeight:
         18,
@@ -3674,10 +3485,9 @@ const styles =
 
     recommendationPages: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "800",
@@ -3701,8 +3511,7 @@ const styles =
       borderColor:
         appearance.border,
 
-      borderRadius:
-        15,
+      borderRadius: radius.control,
 
       padding:
         16,
@@ -3728,8 +3537,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
     },
 
 
@@ -3738,10 +3546,9 @@ const styles =
         1,
 
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "700",
@@ -3759,10 +3566,9 @@ const styles =
         56,
 
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius:
-        14,
+      borderRadius: radius.control,
 
       alignItems:
         "center",
@@ -3780,10 +3586,9 @@ const styles =
 
     generateButtonText: {
       color:
-        appearance.background,
+        appearance.onAccent,
 
-      fontSize:
-        15,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -3813,10 +3618,9 @@ const styles =
         1,
 
       borderColor:
-        "#3A7651",
+        appearance.success,
 
-      borderRadius:
-        14,
+      borderRadius: radius.control,
 
       padding:
         15,
@@ -3828,10 +3632,9 @@ const styles =
 
     pdfReadyTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        14,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -3842,8 +3645,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       lineHeight:
         18,
@@ -3861,10 +3663,9 @@ const styles =
         1,
 
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius:
-        14,
+      borderRadius: radius.control,
 
       alignItems:
         "center",
@@ -3879,10 +3680,9 @@ const styles =
 
     shareText: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        15,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -3891,13 +3691,12 @@ const styles =
 
     footerHint: {
       color:
-        "#73827A",
+        appearance.muted,
 
       textAlign:
         "center",
 
-      fontSize:
-        11,
+      fontSize: fontSize.caption,
 
       lineHeight:
         17,

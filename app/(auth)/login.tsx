@@ -1,6 +1,6 @@
 import { SupportLinks } from "@/src/components/SupportLinks";
-import { CafeMark } from "@/src/components/CafeMark";
-import { appearance } from "@/src/constants/appearance";
+import { Image } from "expo-image";
+import { appearance, controls, layout, space, textStyles, fontSize } from "@/src/constants/appearance";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -19,13 +19,7 @@ import {
 import { useAuth } from "@/src/features/auth/useAuth";
 
 export default function LoginScreen() {
-  const {
-    login,
-    resetPassword,
-    isSubmitting,
-    errorMessage,
-    clearError,
-  } = useAuth();
+  const { login, resetPassword, isSubmitting, errorMessage, clearError } = useAuth();
 
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ email?: string }>();
@@ -49,7 +43,7 @@ export default function LoginScreen() {
     }
 
     if (!password) {
-      setFeedback("Please enter your password.");
+      setFeedback("Enter your password.");
       return;
     }
 
@@ -79,33 +73,36 @@ export default function LoginScreen() {
     try {
       await resetPassword(normalizedEmail);
 
-      setFeedback("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder, reset your password, then sign in. New invitation? Create your account using the activation option below first.");
+      setFeedback(
+        "If you have an account, check your inbox and spam folder for the reset link. New staff should activate their invitation first.",
+      );
     } catch {
       // Error is already displayed through errorMessage.
     }
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView
-        contentContainerStyle={[styles.container, { paddingTop: Math.max(insets.top, 48), paddingBottom: Math.max(insets.bottom, 32) }]}
+        contentContainerStyle={[
+          styles.container,
+          { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.lg },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.logoContainer}>
-          <CafeMark size={88} />
-
-          <Text style={styles.brand}>FLORE D’AMORE</Text>
-          <Text style={styles.subtitle}>STAFF OPERATIONS</Text>
+          <Image
+            source={require("../../assets/images/caffe.webp")}
+            style={styles.art}
+            contentFit="contain"
+            accessible={false}
+          />
+          <Text style={styles.brand}>Flore D’Amore</Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.heading}>Welcome back</Text>
-
-          <Text style={styles.description}>
-            A thoughtful service starts here. Sign in to your café workspace.
+          <Text accessibilityRole="header" style={styles.heading}>
+            Staff sign in
           </Text>
 
           <Text style={styles.label}>Email address</Text>
@@ -118,8 +115,8 @@ export default function LoginScreen() {
               setEmail(value);
               clearError();
             }}
-            placeholder="staff@floredamore.com"
-            placeholderTextColor="#7A817C"
+            placeholder="Your work email"
+            placeholderTextColor={appearance.muted}
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="email-address"
@@ -128,7 +125,17 @@ export default function LoginScreen() {
             style={styles.input}
           />
 
-          <Text style={styles.label}>Password</Text>
+          <View style={styles.passwordRow}>
+            <Text style={styles.passwordLabel}>Password</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={handleForgotPassword}
+              disabled={isSubmitting}
+              style={styles.forgotButton}
+            >
+              <Text style={styles.forgotText}>Forgot password?</Text>
+            </Pressable>
+          </View>
 
           <TextInput
             accessibilityLabel="Password"
@@ -139,7 +146,7 @@ export default function LoginScreen() {
               clearError();
             }}
             placeholder="Enter your password"
-            placeholderTextColor="#7A817C"
+            placeholderTextColor={appearance.muted}
             autoCapitalize="none"
             autoCorrect={false}
             secureTextEntry
@@ -149,11 +156,15 @@ export default function LoginScreen() {
             style={styles.input}
           />
 
-          {feedback ? <Text accessibilityLiveRegion="polite" style={styles.description}>{feedback}</Text> : null}
+          {feedback ? (
+            <Text accessibilityLiveRegion="polite" style={styles.description}>
+              {feedback}
+            </Text>
+          ) : null}
 
           {errorMessage ? (
             <View style={styles.errorContainer}>
-              <Text style={styles.errorText}>
+              <Text accessibilityRole="alert" style={styles.errorText}>
                 {errorMessage}
               </Text>
             </View>
@@ -172,186 +183,67 @@ export default function LoginScreen() {
             ]}
           >
             {isSubmitting ? (
-              <ActivityIndicator color={appearance.background} />
+              <ActivityIndicator color={appearance.onAccent} />
             ) : (
-              <Text style={styles.loginButtonText}>
-                Sign in
-              </Text>
+              <Text style={styles.loginButtonText}>Sign in</Text>
             )}
           </Pressable>
 
           <Pressable
             accessibilityRole="button"
-            onPress={handleForgotPassword}
-            disabled={isSubmitting}
             style={styles.forgotButton}
+            disabled={isSubmitting}
+            onPress={() => router.push({ pathname: "/activate", params: { email: email.trim() } })}
           >
-            <Text style={styles.forgotText}>
-              Forgot password?
-            </Text>
+            <Text style={styles.forgotText}>Activate an invitation</Text>
           </Pressable>
         </View>
-
-        <Pressable accessibilityRole="button" style={styles.forgotButton} disabled={isSubmitting} onPress={() => router.push({ pathname: "/activate", params: { email: email.trim() } })}><Text style={styles.forgotText}>Invited employee? Activate your account</Text></Pressable>
-
         <SupportLinks />
-        <Text style={styles.footer}>
-          Authorised Flore D’Amore staff only
-        </Text>
+        <Text style={styles.footer}>Authorised Flore D’Amore staff only</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-    backgroundColor: appearance.background,
-  },
-
+  flex: { flex: 1, backgroundColor: appearance.background },
   container: {
     flexGrow: 1,
+    justifyContent: "center",
     width: "100%",
-    maxWidth: 480,
     alignSelf: "center",
-    justifyContent: "center",
-    paddingHorizontal: 22,
-    paddingVertical: 48,
+    maxWidth: layout.form,
+    paddingHorizontal: space.xl,
   },
-
-  logoContainer: {
-    alignItems: "center",
-    marginBottom: 34,
-  },
-
-  logoCircle: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
-    borderColor: "#C99A43",
-    backgroundColor: "#0D281C",
-  },
-
-  logoLetter: {
-    color: appearance.gold,
-    fontSize: 42,
-    fontWeight: "600",
-  },
-
-  brand: {
-    color: appearance.cream,
-    fontSize: 24,
-    fontWeight: "700",
-    letterSpacing: 2.5,
-    marginTop: 18,
-  },
-
-  subtitle: {
-    color: "#C99A43",
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 3,
-    marginTop: 8,
-  },
-
-  card: {
-    backgroundColor: appearance.surface,
-    borderWidth: 1,
-    borderColor: appearance.border,
-    borderRadius: 24,
-    padding: 22,
-  },
-
-  heading: {
-    color: appearance.cream,
-    fontSize: 32,
-    fontFamily: appearance.displayFont,
-    fontWeight: "400",
-  },
-
-  description: {
-    color: "#B7B9B5",
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
-    marginBottom: 24,
-  },
-
+  logoContainer: { alignItems: "center", marginBottom: space.xl },
+  art: { width: "50%", maxWidth: layout.art, aspectRatio: 1 },
+  brand: { ...textStyles.title, fontSize: fontSize.display, marginTop: space.sm },
+  card: { paddingTop: space.gutter, borderTopWidth: 1, borderColor: appearance.border },
+  heading: textStyles.section,
   label: {
-    color: "#E8DDC9",
-    fontSize: 13,
+    ...textStyles.detail,
+    color: appearance.text,
     fontWeight: "600",
-    marginBottom: 8,
+    marginTop: space.lg,
+    marginBottom: space.sm,
   },
-
-  input: {
-    height: 54,
-    color: "#FFFFFF",
-    fontSize: 16,
-    backgroundColor: "#091D14",
-    borderWidth: 1,
-    borderColor: appearance.border,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    marginBottom: 18,
-  },
-
-  errorContainer: {
-    backgroundColor: "#42201E",
-    borderWidth: 1,
-    borderColor: "#7D3730",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-  },
-
-  errorText: {
-    color: "#FFCAC4",
-    fontSize: 13,
-    lineHeight: 19,
-  },
-
-  loginButton: {
-    height: 54,
+  passwordRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: appearance.gold,
-    borderRadius: 14,
-    marginTop: 4,
+    justifyContent: "space-between",
+    columnGap: space.sm,
   },
-
-  loginButtonText: {
-    color: appearance.background,
-    fontSize: 16,
-    fontWeight: "800",
-  },
-
-  buttonPressed: {
-    opacity: 0.85,
-  },
-
-  buttonDisabled: {
-    opacity: 0.65,
-  },
-
-  forgotButton: {
-    alignItems: "center",
-    paddingVertical: 16,
-  },
-
-  forgotText: {
-    color: appearance.gold,
-    fontSize: 14,
-    fontWeight: "600",
-  },
-
-  footer: {
-    color: "#78877D",
-    fontSize: 12,
-    textAlign: "center",
-    marginTop: 28,
-  },
+  passwordLabel: { ...textStyles.detail, color: appearance.text, fontWeight: "600" },
+  input: controls.field,
+  description: { ...textStyles.detail, marginTop: space.md },
+  errorContainer: { marginTop: space.md },
+  errorText: { ...textStyles.detail, color: appearance.error },
+  loginButton: { ...controls.primary, marginTop: space.xl, marginBottom: space.sm },
+  loginButtonText: controls.primaryText,
+  buttonPressed: controls.pressed,
+  buttonDisabled: { opacity: 0.5 },
+  forgotButton: { minHeight: layout.target, justifyContent: "center", alignItems: "center" },
+  forgotText: { ...textStyles.detail, color: appearance.accent, fontWeight: "600" },
+  footer: { ...textStyles.detail, fontSize: fontSize.caption, textAlign: "center" },
 });

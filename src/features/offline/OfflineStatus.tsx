@@ -1,3 +1,5 @@
+import { useReducedMotion } from "react-native-reanimated";
+import { appearance, radius, fontSize } from "@/src/constants/appearance";
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -13,6 +15,7 @@ import { useOffline } from "./useOffline";
 import { pendingOrders, syncPosChanges, watchPending } from "./pos-store";
 
 export function OfflineStatus() {
+  const reduced = useReducedMotion();
   const { user } = useAuth();
   const { businessId, hasPermission, refreshMember } = useRole();
   const uid = user?.uid;
@@ -111,7 +114,7 @@ export function OfflineStatus() {
         <Text style={styles.action}>Details ›</Text>
       </Pressable>
     </SafeAreaView>}
-    <Modal visible={visible} animationType="slide" onRequestClose={() => setVisible(false)}>
+    <Modal visible={visible} animationType={reduced ? "fade" : "slide"} onRequestClose={() => setVisible(false)}>
       <SafeAreaView style={styles.sheet}>
         <View style={styles.status}>
           <Text accessibilityRole="header" style={styles.heading}>Register sync</Text>
@@ -143,15 +146,15 @@ export function OfflineStatus() {
 }
 
 const styles = StyleSheet.create({
-  banner: { backgroundColor: "#352715", borderTopColor: "#6b542c", borderTopWidth: 1 },
+  banner: { backgroundColor: appearance.surface, borderTopColor: appearance.border, borderTopWidth: 1 },
   status: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16, paddingHorizontal: 16, paddingVertical: 9 },
   copy: { flex: 1, gap: 2 },
-  title: { color: "#fff2d6", fontSize: 15, fontWeight: "700" },
-  detail: { color: "#e5d4b6", fontSize: 14, lineHeight: 20 },
-  action: { color: "#ffd791", fontWeight: "700", paddingVertical: 5 },
-  sheet: { flex: 1, backgroundColor: "#241b12" },
-  heading: { color: "#fff2d6", fontSize: 23, fontWeight: "700" },
+  title: { color: appearance.text, fontSize: fontSize.detail, fontWeight: "700" },
+  detail: { color: appearance.muted, fontSize: fontSize.detail, lineHeight: 20 },
+  action: { color: appearance.accent, fontWeight: "700", paddingVertical: 5 },
+  sheet: { flex: 1, backgroundColor: appearance.background },
+  heading: { color: appearance.text, fontSize: fontSize.section, fontWeight: "700" },
   list: { padding: 16, gap: 16 },
-  order: { backgroundColor: "#352715", padding: 14, borderRadius: 12, gap: 6 },
-  retry: { alignItems: "center", margin: 16, padding: 14, backgroundColor: "#68481c", borderRadius: 12 },
+  order: { backgroundColor: appearance.surface, padding: 14, borderRadius: radius.control, gap: 6 },
+  retry: { alignItems: "center", margin: 16, padding: 14, backgroundColor: appearance.surfaceRaised, borderRadius: radius.control },
 });

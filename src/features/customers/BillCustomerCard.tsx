@@ -1,4 +1,4 @@
-import { appearance } from '@/src/constants/appearance';
+import { appearance, radius, fontSize } from '@/src/constants/appearance';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { canEditOrderCustomer } from "../orders/order.utils";
@@ -125,7 +125,7 @@ export default function BillCustomerCard({ businessId, order, disabled, onSaved,
       {order.customerId && <Pressable accessibilityRole="button" disabled={!editable} onPress={() => void save(null, [])} style={styles.button}><Text style={styles.action}>Remove customer</Text></Pressable>}
     </>}
     {activeOrder && showPicker && focused && search.trim().length > 0 && <View style={styles.dropdown}>
-      {loading || search.trim() !== debouncedSearch ? <ActivityIndicator color={appearance.gold} /> : <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results}>
+      {loading || search.trim() !== debouncedSearch ? <ActivityIndicator color={appearance.accent} /> : <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results}>
         {matches.map(item => <Pressable key={item.id} accessibilityRole="button" disabled={!editable} onPress={() => void save(item.id, [...CUSTOMER_BILL_FIELDS])} style={styles.option}>
           <Text style={styles.text}>{[item.firstName, item.lastName].filter(Boolean).join(" ") || "Registered customer"}</Text><Text style={styles.hint}>{item.email}</Text>
         </Pressable>)}
@@ -133,27 +133,27 @@ export default function BillCustomerCard({ businessId, order, disabled, onSaved,
         {!matches.length && !error && <Text style={styles.hint}>{search ? "No matching customers." : "No registered customers available."}</Text>}
       </ScrollView>}
     </View>}
-    {saving && <ActivityIndicator color={appearance.gold} accessibilityLabel="Saving customer" />}
+    {saving && <ActivityIndicator color={appearance.accent} accessibilityLabel="Saving customer" />}
     {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
     {(error || profileError) && <Pressable accessibilityRole="button" onPress={() => setRetry(value => value + 1)} style={styles.button}><Text style={styles.action}>Retry loading customers</Text></Pressable>}
   </View>;
 }
 
 const styles = StyleSheet.create({
-  card: { marginTop: 20, padding: 18, borderRadius: 18, backgroundColor: appearance.surface, borderWidth: 1, borderColor: appearance.border },
+  card: { marginTop: 20, padding: 18, borderRadius: radius.panel, backgroundColor: appearance.surface, borderWidth: 1, borderColor: appearance.border },
   heading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" },
-  title: { color: appearance.cream, fontSize: 18, fontWeight: "700" },
-  text: { color: appearance.cream, fontSize: 14 },
-  hint: { color: appearance.muted, fontSize: 12, marginTop: 6 },
+  title: { color: appearance.text, fontSize: fontSize.item, fontWeight: "700" },
+  text: { color: appearance.text, fontSize: fontSize.detail },
+  hint: { color: appearance.muted, fontSize: fontSize.caption, marginTop: 6 },
   details: { marginTop: 12 },
   button: { paddingVertical: 12 },
-  action: { color: appearance.gold, fontWeight: "700" },
+  action: { color: appearance.accent, fontWeight: "700" },
   fields: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-  field: { padding: 10, borderWidth: 1, borderColor: appearance.border, borderRadius: 8 },
-  selected: { borderColor: appearance.gold, backgroundColor: "#173E2A" },
+  field: { padding: 10, borderWidth: 1, borderColor: appearance.border, borderRadius: radius.small },
+  selected: { borderColor: appearance.accent, backgroundColor: appearance.surfaceRaised },
   dropdown: { marginTop: 8 },
-  input: { marginTop: 12, color: appearance.cream, padding: 12, borderWidth: 1, borderColor: appearance.border, borderRadius: 10 },
+  input: { marginTop: 12, color: appearance.text, padding: 12, borderWidth: 1, borderColor: appearance.border, borderRadius: radius.small },
   results: { maxHeight: 240 },
   option: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: appearance.border },
-  error: { color: "#E7A0A0", marginTop: 8 },
+  error: { color: appearance.error, marginTop: 8 },
 });

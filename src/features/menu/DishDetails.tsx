@@ -1,10 +1,11 @@
+import { useReducedMotion } from "react-native-reanimated";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Alert, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { CafeMark } from "@/src/components/CafeMark";
 import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
-import { appearance } from "@/src/constants/appearance";
+import { appearance, controls, radius, space, textStyles, fontSize } from "@/src/constants/appearance";
 import type { OrderItem } from "@/src/features/orders/order.types";
 import type { MenuItem } from "./menu.types";
 import { normalizeMenuMediaUrl } from "./menu.validation";
@@ -34,7 +35,7 @@ export function DishPhoto({ item, style, decorative = false }: {
 
 export function DishAvailability({ available }: { available: boolean }) {
   return (
-    <View style={[styles.availability, !available && styles.unavailable]}>
+    <View style={styles.availability}>
       <Text style={[styles.availabilityLabel, !available && styles.unavailableLabel]}>
         {available ? "Available" : "Unavailable"}
       </Text>
@@ -55,6 +56,7 @@ export function DishDetails({ item, category, orderLine, descriptionFallback, on
   descriptionFallback?: string;
   onClose: () => void;
 }) {
+  const reduced = useReducedMotion();
   const [showGif, setShowGif] = useState(false);
   let videoUrl: string | null = null;
   try {
@@ -64,7 +66,7 @@ export function DishDetails({ item, category, orderLine, descriptionFallback, on
   }
 
   return (
-    <Modal animationType="slide" presentationStyle="fullScreen" onRequestClose={onClose}>
+    <Modal animationType={reduced ? "fade" : "slide"} presentationStyle="fullScreen" onRequestClose={onClose}>
       <SafeAreaProvider style={styles.screen}>
         <SafeAreaView style={[styles.screen, styles.safeContent]}>
           <View style={styles.page}>
@@ -75,7 +77,7 @@ export function DishDetails({ item, category, orderLine, descriptionFallback, on
               ) : null}
               <View style={styles.summary}>
                 {category ? <Text style={styles.category}>{category}</Text> : null}
-                {item.popular && <Text style={styles.category}>🔥 Popular</Text>}
+                {item.popular && <Text style={styles.category}>Popular</Text>}
                 <Text accessibilityRole="header" style={styles.title}>{item.name}</Text>
                 <View style={styles.meta}>
                   <Text style={styles.price}>₹{item.price.toFixed(2)}{orderLine ? " each" : ""}</Text>
@@ -113,7 +115,7 @@ export function DishDetails({ item, category, orderLine, descriptionFallback, on
                     onPress={() => void Linking.openURL(videoUrl).catch(() => Alert.alert("Unable to open dish video"))}
                     style={styles.video}
                   >
-                    <Text style={styles.videoText}>Watch dish video ↗</Text>
+                    <Text style={styles.videoText}>Watch dish video</Text>
                   </Pressable>
                 ) : null}
               </View>
@@ -131,20 +133,19 @@ const styles = StyleSheet.create({
   page: { flex: 1, width: "100%", maxWidth: 760, paddingHorizontal: 20, alignSelf: "center" },
   scroll: { gap: 14, paddingBottom: 20 },
   photoFrame: { alignItems: "center", justifyContent: "center", backgroundColor: appearance.surfaceRaised, overflow: "hidden" },
-  hero: { width: "100%", maxWidth: 510, aspectRatio: 3 / 2, alignSelf: "center", borderRadius: 18 },
-  summary: { backgroundColor: appearance.cream, borderRadius: 18, padding: 18, gap: 7 },
-  category: { color: appearance.olive, fontSize: 13, fontWeight: "700" },
-  title: { color: appearance.background, fontFamily: appearance.displayFont, fontSize: 30 },
+  hero: { width: "100%", maxWidth: 510, aspectRatio: 3 / 2, alignSelf: "center", borderRadius: radius.panel },
+  summary: { gap: space.sm, paddingVertical: space.sm },
+  category: { color: appearance.muted, fontSize: fontSize.caption, fontWeight: "700" },
+  title: textStyles.title,
   meta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 4 },
   orderLine: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", justifyContent: "space-between", gap: 8, paddingTop: 8 },
-  price: { color: appearance.background, fontSize: 18, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  availability: { borderRadius: 20, backgroundColor: "#284A36", paddingHorizontal: 9, paddingVertical: 5, alignSelf: "flex-start" },
-  unavailable: { backgroundColor: "#502E2B" },
-  availabilityLabel: { color: "#D1F1D8", fontSize: 11, fontWeight: "700" },
-  unavailableLabel: { color: "#F4C9C3" },
-  descriptionPanel: { backgroundColor: appearance.surface, borderRadius: 18, borderWidth: 1, borderColor: appearance.border, padding: 18, gap: 10 },
-  sectionTitle: { color: appearance.cream, fontSize: 17, fontWeight: "700" },
-  description: { color: appearance.muted, fontSize: 15, lineHeight: 23 },
+  price: { color: appearance.accent, fontSize: fontSize.item, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  availability: { alignSelf: "center" },
+  availabilityLabel: { color: appearance.success, fontSize: fontSize.caption, fontWeight: "600" },
+  unavailableLabel: { color: appearance.error },
+  descriptionPanel: { ...controls.divider, paddingVertical: space.md, gap: space.sm },
+  sectionTitle: { color: appearance.text, fontSize: fontSize.body, fontWeight: "700" },
+  description: { color: appearance.muted, fontSize: fontSize.detail, lineHeight: 23 },
   video: { justifyContent: "center", minHeight: 44, alignSelf: "flex-start" },
-  videoText: { color: appearance.gold, fontSize: 14, fontWeight: "700" },
+  videoText: { color: appearance.accent, fontSize: fontSize.detail, fontWeight: "700" },
 });

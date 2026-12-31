@@ -1,4 +1,4 @@
-import { appearance } from '@/src/constants/appearance';
+import { appearance, radius, fontSize } from '@/src/constants/appearance';
 import {
     useState,
 } from "react";
@@ -264,7 +264,7 @@ export default function OrderCouponCard({
           only after payment succeeds. Removing it keeps the customer linked to this bill.
         </Text>
         <Pressable accessibilityRole="button" disabled={disabled || applying} onPress={() => void handleRemoveCoupon()} style={[styles.scanButton, { marginTop: 12 }, (disabled || applying) && styles.disabled]}>
-          {applying ? <ActivityIndicator color={appearance.gold} /> : <Text style={styles.scanTitle}>Remove coupon</Text>}
+          {applying ? <ActivityIndicator color={appearance.accent} /> : <Text style={styles.scanTitle}>Remove coupon</Text>}
         </Pressable>
       </View>
     );
@@ -323,7 +323,7 @@ export default function OrderCouponCard({
 
           placeholder="Enter coupon code"
 
-          placeholderTextColor="#63766B"
+          placeholderTextColor={appearance.muted}
 
           autoCapitalize="none"
 
@@ -370,7 +370,7 @@ export default function OrderCouponCard({
       >
         {applying ? (
           <ActivityIndicator
-            color={appearance.background}
+            color={appearance.onAccent}
           />
         ) : (
           <Text
@@ -500,8 +500,7 @@ const styles =
       padding:
         18,
 
-      borderRadius:
-        18,
+      borderRadius: radius.panel,
 
       backgroundColor:
         appearance.surface,
@@ -516,10 +515,9 @@ const styles =
     title: {
       fontFamily: appearance.displayFont,
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        18,
+      fontSize: fontSize.item,
 
       fontWeight: '400',
     },
@@ -531,8 +529,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        11,
+      fontSize: fontSize.caption,
 
       lineHeight:
         17,
@@ -542,8 +539,7 @@ const styles =
       marginTop:
         18,
 
-      borderRadius:
-        14,
+      borderRadius: radius.control,
 
       backgroundColor:
         appearance.background,
@@ -563,10 +559,9 @@ const styles =
         15,
 
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        14,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "600",
@@ -585,19 +580,17 @@ const styles =
       justifyContent:
         "center",
 
-      borderRadius:
-        14,
+      borderRadius: radius.control,
 
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     applyButtonText: {
       color:
-        appearance.background,
+        appearance.onAccent,
 
-      fontSize:
-        14,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -635,10 +628,9 @@ const styles =
         12,
 
       color:
-        "#64786C",
+        appearance.muted,
 
-      fontSize:
-        9,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "700",
@@ -660,11 +652,10 @@ const styles =
       paddingHorizontal:
         14,
 
-      borderRadius:
-        14,
+      borderRadius: radius.control,
 
       backgroundColor:
-        "#173E2A",
+        appearance.surfaceRaised,
 
       borderWidth:
         1,
@@ -686,8 +677,7 @@ const styles =
       justifyContent:
         "center",
 
-      borderRadius:
-        11,
+      borderRadius: radius.control,
 
       backgroundColor:
         appearance.surface,
@@ -695,10 +685,9 @@ const styles =
 
     scanIconText: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        23,
+      fontSize: fontSize.section,
 
       fontWeight:
         "700",
@@ -714,10 +703,9 @@ const styles =
 
     scanTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        13,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "700",
@@ -728,18 +716,16 @@ const styles =
         3,
 
       color:
-        "#7F9287",
+        appearance.muted,
 
-      fontSize:
-        10,
+      fontSize: fontSize.caption,
     },
 
     scanArrow: {
       color:
-        appearance.gold,
+        appearance.accent,
 
-      fontSize:
-        28,
+      fontSize: fontSize.title,
     },
 
 
@@ -756,8 +742,7 @@ const styles =
       padding:
         18,
 
-      borderRadius:
-        18,
+      borderRadius: radius.panel,
 
       backgroundColor:
         appearance.surface,
@@ -766,7 +751,7 @@ const styles =
         1,
 
       borderColor:
-        "#4C8960",
+        appearance.success,
     },
 
     appliedHeader: {
@@ -794,21 +779,20 @@ const styles =
         19,
 
       backgroundColor:
-        "#173E2A",
+        appearance.surfaceRaised,
 
       borderWidth:
         1,
 
       borderColor:
-        "#5BC77D",
+        appearance.success,
     },
 
     successCheck: {
       color:
-        "#5BC77D",
+        appearance.success,
 
-      fontSize:
-        18,
+      fontSize: fontSize.item,
 
       fontWeight:
         "900",
@@ -821,10 +805,9 @@ const styles =
 
     appliedTitle: {
       color:
-        "#75D397",
+        appearance.success,
 
-      fontSize:
-        14,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -837,8 +820,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        10,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "600",
@@ -857,10 +839,9 @@ const styles =
 
     offerLabel: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        17,
+      fontSize: fontSize.body,
 
       fontWeight:
         "700",
@@ -884,16 +865,14 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
     },
 
     savingAmount: {
       color:
-        "#75D397",
+        appearance.success,
 
-      fontSize:
-        18,
+      fontSize: fontSize.item,
 
       fontWeight:
         "800",
@@ -904,10 +883,9 @@ const styles =
         13,
 
       color:
-        "#71877A",
+        appearance.muted,
 
-      fontSize:
-        9,
+      fontSize: fontSize.caption,
 
       lineHeight:
         14,

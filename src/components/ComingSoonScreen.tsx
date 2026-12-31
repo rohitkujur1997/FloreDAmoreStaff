@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   },
 
   backText: {
-    color: appearance.gold,
+    color: appearance.accent,
     fontSize: 16,
     fontWeight: "700",
   },
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    color: appearance.gold,
+    color: appearance.accent,
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 2.3,
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
 
   title: {
       fontFamily: appearance.displayFont,
-    color: appearance.cream,
+    color: appearance.text,
     fontSize: 30,
     fontWeight: '400',
     marginTop: 10,

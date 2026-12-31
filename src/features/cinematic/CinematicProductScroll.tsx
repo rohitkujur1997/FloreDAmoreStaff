@@ -1,3 +1,4 @@
+import { appearance, radius, fontSize } from "@/src/constants/appearance";
 import { requireOptionalNativeModule } from "expo";
 import { Image } from "expo-image";
 import { type ReactNode, useEffect, useState } from "react";
@@ -144,10 +145,10 @@ export function ScrollAnimatedTypography({ scroll, children }: { scroll: Cinemat
 const styles = StyleSheet.create({
   scene: { borderRadius: 24, overflow: "hidden" },
   caption: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 36 },
-  cue: { color: "#FFF5E8", position: "absolute", top: 28, left: 20, right: 20 },
-  copy: { alignSelf: "flex-start", backgroundColor: "#211713", borderRadius: 16, padding: 16, gap: 8 },
-  title: { color: "#FFF5E8", fontSize: 32, fontFamily: Platform.select({ ios: "Georgia", android: "serif" }) },
-  description: { color: "#F1E3D6", fontSize: 16, lineHeight: 23 },
+  cue: { color: appearance.onAccent, backgroundColor: appearance.cameraPanel, padding: 8, borderRadius: radius.small, position: "absolute", top: 28, left: 20, right: 20 },
+  copy: { alignSelf: "flex-start", backgroundColor: appearance.background, borderRadius: radius.panel, padding: 16, gap: 8 },
+  title: { color: appearance.text, fontSize: fontSize.title, fontFamily: appearance.displayFont },
+  description: { color: appearance.text, fontSize: fontSize.body, lineHeight: 23 },
   cutout: { position: "absolute", inset: "6%" },
   ingredient: { position: "absolute", width: "20%", height: "20%" },
 });
