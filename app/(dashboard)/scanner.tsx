@@ -1,4 +1,6 @@
-import { appearance } from '@/src/constants/appearance';
+import { CameraAccess } from "@/src/features/coupons/components/CameraAccess";
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
+import { appearance, radius, fontSize } from '@/src/constants/appearance';
 import { couponMatchesBranch } from "@/src/constants/business";
 import {
   CameraView,
@@ -832,7 +834,7 @@ function ScannerContent() {
 
               placeholder="FDA-XXXX-XXXX"
 
-              placeholderTextColor="#68756D"
+              placeholderTextColor={appearance.muted}
 
               autoCapitalize="characters"
 
@@ -909,7 +911,7 @@ function ScannerContent() {
                 manualLoading
                   ? (
                       <ActivityIndicator
-                        color={appearance.background}
+                        color={appearance.onAccent}
                       />
                     )
                   : (
@@ -985,7 +987,7 @@ function ScannerContent() {
 
           <ActivityIndicator
             size="large"
-            color={appearance.gold}
+            color={appearance.accent}
           />
 
 
@@ -1019,118 +1021,11 @@ function ScannerContent() {
 
     return (
       <>
-        <View
-          style={
-            styles.center
-          }
-        >
-
-          <View
-            style={
-              styles.cameraPermissionIcon
-            }
-          >
-
-            <Text
-              style={
-                styles.cameraPermissionText
-              }
-            >
-              QR
-            </Text>
-
-          </View>
-
-
-          <Text
-            style={
-              styles.permissionTitle
-            }
-          >
-            Camera permission required
-          </Text>
-
-
-          <Text
-            style={
-              styles.permissionDescription
-            }
-          >
-            Allow camera access to scan customer coupon QR codes, or enter the coupon code manually.
-          </Text>
-
-
-          <Pressable
-            onPress={
-              requestPermission
-            }
-
-            style={
-              styles.primaryButton
-            }
-          >
-
-            <Text
-              style={
-                styles.primaryButtonText
-              }
-            >
-              Allow camera
-            </Text>
-
-          </Pressable>
-
-
-          <Pressable
-            onPress={
-              openManualEntry
-            }
-
-            style={
-              styles.secondaryButton
-            }
-          >
-
-            <Text
-              style={
-                styles.secondaryButtonText
-              }
-            >
-              Enter coupon code
-            </Text>
-
-          </Pressable>
-
-
-          <Pressable
-            onPress={() =>
-              router.back()
-            }
-
-            style={
-              styles.linkButton
-            }
-          >
-
-            <Text
-              style={
-                styles.linkText
-              }
-            >
-              Go back
-            </Text>
-
-          </Pressable>
-
-        </View>
-
-        {
-          manualEntryModal
-        }
+        <CameraAccess canAskAgain={permission.canAskAgain} request={requestPermission} onManualEntry={openManualEntry} />
+        {manualEntryModal}
       </>
     );
   }
-
 
   /*
    * =====================================================
@@ -1188,19 +1083,12 @@ function ScannerContent() {
               }
             >
 
-              <Pressable
+              <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}
                 onPress={() =>
                   router.back()
                 }
               >
-
-                <Text
-                  style={
-                    styles.scannerBack
-                  }
-                >
-                  ‹ Back
-                </Text>
+            <StaffIcon name="back" size={24} color={appearance.onAccent} />
 
               </Pressable>
 
@@ -1210,7 +1098,7 @@ function ScannerContent() {
                   styles.scannerHeading
                 }
               >
-                Scan Coupon
+                Scan coupon
               </Text>
 
 
@@ -1248,7 +1136,7 @@ function ScannerContent() {
                     ? (
                         <>
                           <ActivityIndicator
-                            color={appearance.background}
+                            color={appearance.onAccent}
                           />
 
                           <Text
@@ -1351,13 +1239,7 @@ function ScannerContent() {
             }
           >
 
-            <Text
-              style={
-                styles.successCheck
-              }
-            >
-              ✓
-            </Text>
+            <StaffIcon name="check" size={36} color={appearance.success} />
 
           </View>
 
@@ -1367,7 +1249,7 @@ function ScannerContent() {
               styles.resultTitle
             }
           >
-            Coupon Redeemed
+            Coupon redeemed
           </Text>
 
 
@@ -1499,13 +1381,7 @@ function ScannerContent() {
             }
           >
 
-            <Text
-              style={
-                styles.errorIcon
-              }
-            >
-              !
-            </Text>
+            <StaffIcon name="warning" size={36} color={appearance.error} />
 
           </View>
 
@@ -1606,20 +1482,10 @@ function ScannerContent() {
               styles.previewBack
             }
           >
-            ‹ Scan another
+            Scan another
           </Text>
 
         </Pressable>
-
-
-        <Text
-          style={
-            styles.eyebrow
-          }
-        >
-          COUPON VERIFICATION
-        </Text>
-
 
         <Text
           style={
@@ -1641,15 +1507,6 @@ function ScannerContent() {
               styles.couponTop
             }
           >
-
-            <Text
-              style={
-                styles.brand
-              }
-            >
-              FLORE D’AMORE
-            </Text>
-
 
             <View
               style={[
@@ -1946,7 +1803,7 @@ function ScannerContent() {
             "redeeming"
               ? (
                   <ActivityIndicator
-                    color={appearance.background}
+                    color={appearance.onAccent}
                   />
                 )
               : (
@@ -2037,7 +1894,7 @@ const styles =
 
     loadingText: {
       color:
-        "#B8C0BA",
+        appearance.muted,
       marginTop: 15,
     },
 
@@ -2053,6 +1910,9 @@ const styles =
     },
 
     scannerHeader: {
+      backgroundColor: appearance.cameraPanel,
+      padding: 14,
+      borderRadius: radius.control,
       flexDirection:
         "row",
       justifyContent:
@@ -2061,31 +1921,23 @@ const styles =
         "center",
     },
 
-    scannerBack: {
-      color:
-        "#FFFFFF",
-      fontSize: 16,
-      fontWeight:
-        "700",
-    },
 
     scannerHeading: {
       color:
-        "#FFFFFF",
-      fontSize: 18,
+        appearance.onAccent,
+      fontSize: fontSize.item,
       fontWeight:
         "700",
     },
 
     scanBox: {
-      width: 270,
-      height: 270,
+      width: "84%", maxWidth: 300, aspectRatio: 1,
       alignSelf:
         "center",
       borderWidth: 4,
       borderColor:
         appearance.gold,
-      borderRadius: 24,
+      borderRadius: radius.sheet,
     },
 
     scannerBottom: {
@@ -2100,14 +1952,14 @@ const styles =
       justifyContent:
         "center",
       backgroundColor:
-        appearance.cream,
+        appearance.cameraPanel,
       padding: 16,
-      borderRadius: 16,
+      borderRadius: radius.panel,
     },
 
     scanInstructionText: {
       color:
-        appearance.background,
+        appearance.onAccent,
       fontWeight:
         "700",
       textAlign:
@@ -2117,8 +1969,8 @@ const styles =
 
     cantScanText: {
       color:
-        "#FFFFFF",
-      fontSize: 13,
+        appearance.onAccent,
+      fontSize: fontSize.caption,
       fontWeight:
         "600",
       textAlign:
@@ -2142,58 +1994,16 @@ const styles =
       borderColor:
         appearance.gold,
       backgroundColor:
-        "rgba(7,28,18,0.9)",
-      borderRadius: 14,
+        appearance.cameraPanel,
+      borderRadius: radius.control,
     },
 
     manualButtonText: {
       color:
         appearance.gold,
-      fontSize: 15,
+      fontSize: fontSize.detail,
       fontWeight:
         "800",
-    },
-
-    cameraPermissionIcon: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
-      borderWidth: 1,
-      borderColor:
-        appearance.gold,
-      justifyContent:
-        "center",
-      alignItems:
-        "center",
-    },
-
-    cameraPermissionText: {
-      color:
-        appearance.gold,
-      fontSize: 22,
-      fontWeight:
-        "800",
-    },
-
-    permissionTitle: {
-      color:
-        appearance.cream,
-      fontSize: 25,
-      fontWeight:
-        "700",
-      marginTop: 24,
-      textAlign:
-        "center",
-    },
-
-    permissionDescription: {
-      color:
-        appearance.muted,
-      fontSize: 15,
-      lineHeight: 22,
-      textAlign:
-        "center",
-      marginVertical: 12,
     },
 
     primaryButton: {
@@ -2205,15 +2015,15 @@ const styles =
       alignItems:
         "center",
       backgroundColor:
-        appearance.gold,
-      borderRadius: 14,
+        appearance.accent,
+      borderRadius: radius.control,
       marginTop: 18,
     },
 
     primaryButtonText: {
       color:
-        appearance.background,
-      fontSize: 15,
+        appearance.onAccent,
+      fontSize: fontSize.detail,
       fontWeight:
         "800",
     },
@@ -2228,15 +2038,15 @@ const styles =
         "center",
       borderWidth: 1,
       borderColor:
-        appearance.gold,
-      borderRadius: 14,
+        appearance.accent,
+      borderRadius: radius.control,
       marginTop: 12,
     },
 
     secondaryButtonText: {
       color:
-        appearance.gold,
-      fontSize: 15,
+        appearance.accent,
+      fontSize: fontSize.detail,
       fontWeight:
         "800",
     },
@@ -2247,7 +2057,7 @@ const styles =
 
     linkText: {
       color:
-        appearance.gold,
+        appearance.accent,
       fontWeight:
         "700",
     },
@@ -2257,25 +2067,17 @@ const styles =
       height: 90,
       borderRadius: 45,
       backgroundColor:
-        "#173D2A",
+        appearance.surfaceRaised,
       alignItems:
         "center",
       justifyContent:
         "center",
     },
 
-    successCheck: {
-      color:
-        "#64CB87",
-      fontSize: 45,
-      fontWeight:
-        "800",
-    },
-
     resultTitle: {
       color:
-        appearance.cream,
-      fontSize: 28,
+        appearance.text,
+      fontSize: fontSize.title,
       fontWeight:
         "700",
       marginTop: 22,
@@ -2285,8 +2087,8 @@ const styles =
 
     successOffer: {
       color:
-        appearance.gold,
-      fontSize: 17,
+        appearance.accent,
+      fontSize: fontSize.body,
       marginTop: 8,
       textAlign:
         "center",
@@ -2297,7 +2099,7 @@ const styles =
         "100%",
       backgroundColor:
         appearance.surface,
-      borderRadius: 18,
+      borderRadius: radius.panel,
       padding: 18,
       marginTop: 25,
     },
@@ -2305,13 +2107,13 @@ const styles =
     smallLabel: {
       color:
         appearance.muted,
-      fontSize: 11,
+      fontSize: fontSize.caption,
     },
 
     token: {
       color:
-        appearance.cream,
-      fontSize: 19,
+        appearance.text,
+      fontSize: fontSize.item,
       fontWeight:
         "800",
       marginTop: 6,
@@ -2328,25 +2130,17 @@ const styles =
       height: 90,
       borderRadius: 45,
       backgroundColor:
-        "#42201E",
+        appearance.errorSurface,
       alignItems:
         "center",
       justifyContent:
         "center",
     },
 
-    errorIcon: {
-      color:
-        "#FFCAC4",
-      fontSize: 44,
-      fontWeight:
-        "800",
-    },
-
     errorText: {
       color:
-        "#FFCAC4",
-      fontSize: 15,
+        appearance.error,
+      fontSize: fontSize.detail,
       textAlign:
         "center",
       lineHeight: 22,
@@ -2360,26 +2154,17 @@ const styles =
 
     previewBack: {
       color:
-        appearance.gold,
+        appearance.accent,
       fontWeight:
         "700",
       paddingVertical: 10,
     },
 
-    eyebrow: {
-      color:
-        appearance.gold,
-      fontSize: 11,
-      fontWeight:
-        "700",
-      letterSpacing: 2,
-      marginTop: 18,
-    },
 
     previewTitle: {
       color:
-        appearance.cream,
-      fontSize: 28,
+        appearance.text,
+      fontSize: fontSize.title,
       fontWeight:
         "700",
       marginTop: 8,
@@ -2405,43 +2190,35 @@ const styles =
         "center",
     },
 
-    brand: {
-      color:
-        appearance.gold,
-      fontSize: 11,
-      fontWeight:
-        "700",
-      letterSpacing: 1.7,
-    },
 
     statusBadge: {
       paddingHorizontal: 10,
       paddingVertical: 6,
-      borderRadius: 20,
+      borderRadius: radius.panel,
     },
 
     validBadge: {
       backgroundColor:
-        "#173D2A",
+        appearance.surfaceRaised,
     },
 
     invalidBadge: {
       backgroundColor:
-        "#42201E",
+        appearance.errorSurface,
     },
 
     statusText: {
       color:
-        "#FFFFFF",
-      fontSize: 10,
+        appearance.text,
+      fontSize: fontSize.caption,
       fontWeight:
         "800",
     },
 
     offerTitle: {
       color:
-        appearance.cream,
-      fontSize: 29,
+        appearance.text,
+      fontSize: fontSize.title,
       fontWeight:
         "800",
       marginTop: 20,
@@ -2449,8 +2226,8 @@ const styles =
 
     offerDescription: {
       color:
-        "#BFB5A5",
-      fontSize: 15,
+        appearance.muted,
+      fontSize: fontSize.detail,
       marginTop: 7,
     },
 
@@ -2473,14 +2250,14 @@ const styles =
     detailLabel: {
       color:
         appearance.muted,
-      fontSize: 13,
+      fontSize: fontSize.caption,
     },
 
     detailValue: {
       flexShrink: 1,
       color:
-        appearance.cream,
-      fontSize: 13,
+        appearance.text,
+      fontSize: fontSize.caption,
       fontWeight:
         "700",
       textAlign:
@@ -2490,7 +2267,7 @@ const styles =
     termsLabel: {
       color:
         appearance.muted,
-      fontSize: 10,
+      fontSize: fontSize.caption,
       fontWeight:
         "700",
       letterSpacing: 1.2,
@@ -2498,32 +2275,32 @@ const styles =
 
     termsText: {
       color:
-        "#BFB5A5",
-      fontSize: 13,
+        appearance.muted,
+      fontSize: fontSize.caption,
       lineHeight: 19,
       marginTop: 7,
     },
 
     validMessage: {
       backgroundColor:
-        "#173D2A",
-      borderRadius: 12,
+        appearance.surfaceRaised,
+      borderRadius: radius.control,
       padding: 13,
       marginTop: 8,
     },
 
     invalidMessage: {
       backgroundColor:
-        "#42201E",
-      borderRadius: 12,
+        appearance.errorSurface,
+      borderRadius: radius.control,
       padding: 13,
       marginTop: 8,
     },
 
     availabilityText: {
       color:
-        appearance.cream,
-      fontSize: 13,
+        appearance.text,
+      fontSize: fontSize.caption,
       textAlign:
         "center",
     },
@@ -2535,8 +2312,8 @@ const styles =
       alignItems:
         "center",
       backgroundColor:
-        appearance.gold,
-      borderRadius: 14,
+        appearance.accent,
+      borderRadius: radius.control,
       marginTop: 22,
     },
 
@@ -2547,7 +2324,7 @@ const styles =
     warning: {
       color:
         appearance.muted,
-      fontSize: 12,
+      fontSize: fontSize.caption,
       lineHeight: 18,
       textAlign:
         "center",
@@ -2560,7 +2337,7 @@ const styles =
         "center",
       padding: 22,
       backgroundColor:
-        "rgba(0,0,0,0.72)",
+        appearance.scrim,
     },
 
     manualCard: {
@@ -2569,14 +2346,14 @@ const styles =
       borderWidth: 1,
       borderColor:
         appearance.border,
-      borderRadius: 24,
+      borderRadius: radius.sheet,
       padding: 22,
     },
 
     manualEyebrow: {
       color:
-        appearance.gold,
-      fontSize: 10,
+        appearance.accent,
+      fontSize: fontSize.caption,
       fontWeight:
         "800",
       letterSpacing: 1.8,
@@ -2584,8 +2361,8 @@ const styles =
 
     manualTitle: {
       color:
-        appearance.cream,
-      fontSize: 25,
+        appearance.text,
+      fontSize: fontSize.title,
       fontWeight:
         "800",
       marginTop: 8,
@@ -2594,7 +2371,7 @@ const styles =
     manualDescription: {
       color:
         appearance.muted,
-      fontSize: 14,
+      fontSize: fontSize.detail,
       lineHeight: 20,
       marginTop: 8,
     },
@@ -2602,7 +2379,7 @@ const styles =
     manualInputLabel: {
       color:
         appearance.muted,
-      fontSize: 10,
+      fontSize: fontSize.caption,
       fontWeight:
         "800",
       letterSpacing: 1.3,
@@ -2617,11 +2394,11 @@ const styles =
       borderWidth: 1,
       borderColor:
         appearance.border,
-      borderRadius: 14,
+      borderRadius: radius.control,
       paddingHorizontal: 16,
       color:
-        appearance.cream,
-      fontSize: 19,
+        appearance.text,
+      fontSize: fontSize.item,
       fontWeight:
         "800",
       letterSpacing: 1.2,
@@ -2629,16 +2406,16 @@ const styles =
 
     manualErrorBox: {
       backgroundColor:
-        "#42201E",
-      borderRadius: 10,
+        appearance.errorSurface,
+      borderRadius: radius.small,
       padding: 11,
       marginTop: 10,
     },
 
     manualErrorText: {
       color:
-        "#FFCAC4",
-      fontSize: 13,
+        appearance.error,
+      fontSize: fontSize.caption,
       lineHeight: 18,
     },
 
@@ -2649,8 +2426,8 @@ const styles =
       justifyContent:
         "center",
       backgroundColor:
-        appearance.gold,
-      borderRadius: 14,
+        appearance.accent,
+      borderRadius: radius.control,
       marginTop: 18,
     },
 
@@ -2665,8 +2442,8 @@ const styles =
 
     manualCancelText: {
       color:
-        appearance.gold,
-      fontSize: 14,
+        appearance.accent,
+      fontSize: fontSize.detail,
       fontWeight:
         "700",
     },

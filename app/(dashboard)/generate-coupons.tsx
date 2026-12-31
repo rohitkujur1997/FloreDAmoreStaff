@@ -1,4 +1,5 @@
-import { appearance } from '@/src/constants/appearance';
+import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
+import { appearance, controls, layout, radius, space, textStyles, fontSize } from '@/src/constants/appearance';
 import { getCouponRecipients, sendPersonalCoupons, type CouponRecipient } from "@/src/features/coupons/personal-coupon.service";
 import {
   router,
@@ -407,53 +408,15 @@ function GenerateCouponsContent() {
         }
         keyboardShouldPersistTaps="handled"
       >
-        <Pressable
-          onPress={() =>
-            router.back()
-          }
-          disabled={
-            generating
-          }
-        >
-          <Text
-            style={
-              styles.back
-            }
-          >
-            ‹ Back
-          </Text>
-        </Pressable>
-
-        <Text
-          style={
-            styles.eyebrow
-          }
-        >
-          COUPONS
-        </Text>
-
-        <Text
-          style={
-            styles.title
-          }
-        >
-          Generate Coupons
-        </Text>
-
-        <Text
-          style={
-            styles.subtitle
-          }
-        >
-          Generate from an active Coupon, shared across all branches.
-        </Text>
+        <WorkspaceHeader title="Generate coupons" backDisabled={generating} />
+        <Text style={textStyles.detail}>Choose an active coupon shared across branches.</Text>
 
         <Text
           style={
             styles.sectionTitle
           }
         >
-          Choose Coupon
+          Choose coupon
         </Text>
 
         {loadingCampaigns ? (
@@ -463,7 +426,7 @@ function GenerateCouponsContent() {
             }
           >
             <ActivityIndicator
-              color={appearance.gold}
+              color={appearance.accent}
             />
 
             <Text
@@ -648,7 +611,7 @@ function GenerateCouponsContent() {
         <View style={styles.quantityGrid}>{([['print', 'Printable coupons'], ['all', 'All customers — personal'], ['single', 'One customer — personal']] as const).map(([value, label]) => <Pressable key={value} disabled={generating} onPress={() => setDelivery(value)} style={[styles.quantityButton, delivery === value && styles.quantityButtonSelected]}><Text style={[styles.quantityText, delivery === value && styles.quantityTextSelected]}>{label}</Text></Pressable>)}</View>
         {delivery !== "print" && <View style={styles.customContainer}>
           <Text style={styles.summaryDescription}>One private coupon per customer for this Coupon campaign, available in the customer app. Valid at every branch.</Text>
-          {loadingCustomers && <ActivityIndicator color={appearance.gold} />}
+          {loadingCustomers && <ActivityIndicator color={appearance.accent} />}
           {customerError && <Text style={styles.summaryDescription}>{customerError}</Text>}
           <Pressable disabled={generating || loadingCustomers} onPress={() => void loadCustomers()}><Text style={styles.back}>Refresh customers ({customers.length})</Text></Pressable>
           {delivery === "single" && <>
@@ -769,7 +732,7 @@ function GenerateCouponsContent() {
               }
               keyboardType="number-pad"
               placeholder="Enter 1 - 1000"
-              placeholderTextColor="#66756B"
+              placeholderTextColor={appearance.muted}
               style={
                 styles.input
               }
@@ -936,7 +899,7 @@ function GenerateCouponsContent() {
         >
           {generating ? (
             <ActivityIndicator
-              color={appearance.background}
+              color={appearance.onAccent}
             />
           ) : (
             <Text
@@ -988,44 +951,21 @@ const styles =
     },
 
     container: {
-      padding: 22,
-      paddingBottom: 50,
+      width: "100%", maxWidth: layout.page, alignSelf: "center",
+      paddingHorizontal: space.gutter, paddingBottom: space.section,
     },
 
     back: {
-      color: appearance.gold,
-      fontSize: 16,
+      color: appearance.accent,
+      fontSize: fontSize.body,
       fontWeight: "700",
       paddingVertical: 10,
     },
 
-    eyebrow: {
-      color: appearance.gold,
-      fontSize: 11,
-      fontWeight: "700",
-      letterSpacing: 2,
-      marginTop: 17,
-    },
-
-    title: {
-      fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 30,
-      fontWeight: '400',
-      marginTop: 8,
-    },
-
-    subtitle: {
-      color: appearance.muted,
-      fontSize: 14,
-      lineHeight: 21,
-      marginTop: 7,
-    },
-
     sectionTitle: {
       fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 19,
+      color: appearance.text,
+      fontSize: fontSize.item,
       fontWeight: '400',
       marginTop: 30,
       marginBottom: 14,
@@ -1039,7 +979,7 @@ const styles =
 
     loadingText: {
       color: appearance.muted,
-      fontSize: 14,
+      fontSize: fontSize.detail,
       marginLeft: 10,
     },
 
@@ -1058,13 +998,13 @@ const styles =
       borderColor:
         appearance.border,
 
-      borderRadius: 17,
+      borderRadius: radius.panel,
       padding: 16,
     },
 
     campaignCardSelected: {
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
       backgroundColor:
         appearance.surfaceRaised,
@@ -1073,11 +1013,11 @@ const styles =
     radioOuter: {
       width: 22,
       height: 22,
-      borderRadius: 11,
+      borderRadius: radius.control,
 
       borderWidth: 2,
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
       alignItems:
         "center",
@@ -1093,25 +1033,25 @@ const styles =
       height: 10,
       borderRadius: 5,
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     campaignName: {
-      color: appearance.cream,
-      fontSize: 15,
+      color: appearance.text,
+      fontSize: fontSize.detail,
       fontWeight: "700",
     },
 
     offer: {
-      color: appearance.gold,
-      fontSize: 13,
+      color: appearance.accent,
+      fontSize: fontSize.caption,
       fontWeight: "700",
       marginTop: 5,
     },
 
     offerDescription: {
       color: appearance.muted,
-      fontSize: 12,
+      fontSize: fontSize.caption,
       marginTop: 3,
     },
 
@@ -1119,28 +1059,28 @@ const styles =
       backgroundColor:
         appearance.surface,
 
-      borderRadius: 17,
+      borderRadius: radius.panel,
       padding: 17,
       marginTop: 16,
     },
 
     summaryLabel: {
       color: appearance.muted,
-      fontSize: 10,
+      fontSize: fontSize.caption,
       fontWeight: "700",
       letterSpacing: 1.4,
     },
 
     summaryOffer: {
-      color: appearance.cream,
-      fontSize: 21,
+      color: appearance.text,
+      fontSize: fontSize.section,
       fontWeight: "800",
       marginTop: 8,
     },
 
     summaryDescription: {
-      color: "#BBAF9E",
-      fontSize: 13,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       marginTop: 5,
     },
 
@@ -1161,27 +1101,27 @@ const styles =
       backgroundColor:
         appearance.surface,
 
-      borderRadius: 13,
+      borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 13,
     },
 
     quantityButtonSelected: {
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
 
       borderColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     quantityText: {
-      color: "#B9C1BB",
-      fontSize: 14,
+      color: appearance.muted,
+      fontSize: fontSize.detail,
       fontWeight: "700",
     },
 
     quantityTextSelected: {
-      color: appearance.background,
+      color: appearance.onAccent,
     },
 
     customContainer: {
@@ -1189,28 +1129,13 @@ const styles =
     },
 
     inputLabel: {
-      color: "#D7CCBB",
-      fontSize: 13,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       fontWeight: "600",
       marginBottom: 8,
     },
 
-    input: {
-      height: 54,
-
-      backgroundColor:
-        appearance.background,
-
-      borderWidth: 1,
-      borderColor:
-        appearance.border,
-
-      borderRadius: 14,
-
-      color: "#FFFFFF",
-      fontSize: 16,
-      paddingHorizontal: 15,
-    },
+    input: { ...controls.field,  },
 
     generationSummary: {
       backgroundColor:
@@ -1220,7 +1145,7 @@ const styles =
       borderColor:
         appearance.border,
 
-      borderRadius: 18,
+      borderRadius: radius.panel,
       padding: 17,
       marginTop: 28,
     },
@@ -1235,13 +1160,13 @@ const styles =
 
     rowLabel: {
       color: appearance.muted,
-      fontSize: 13,
+      fontSize: fontSize.caption,
     },
 
     rowValue: {
       flex: 1,
-      color: appearance.cream,
-      fontSize: 13,
+      color: appearance.text,
+      fontSize: fontSize.caption,
       fontWeight: "700",
       textAlign: "right",
       marginLeft: 20,
@@ -1253,22 +1178,22 @@ const styles =
 
       borderWidth: 1,
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius: 18,
+      borderRadius: radius.panel,
       padding: 18,
       marginTop: 22,
     },
 
     progressTitle: {
-      color: appearance.cream,
-      fontSize: 16,
+      color: appearance.text,
+      fontSize: fontSize.body,
       fontWeight: "700",
     },
 
     progressCount: {
-      color: appearance.gold,
-      fontSize: 13,
+      color: appearance.accent,
+      fontSize: fontSize.caption,
       fontWeight: "700",
       marginTop: 6,
     },
@@ -1287,12 +1212,12 @@ const styles =
     progressFill: {
       height: "100%",
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     progressHint: {
       color: appearance.muted,
-      fontSize: 11,
+      fontSize: fontSize.caption,
       marginTop: 11,
     },
 
@@ -1306,15 +1231,15 @@ const styles =
         "center",
 
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius: 14,
+      borderRadius: radius.control,
       marginTop: 24,
     },
 
     generateButtonText: {
-      color: appearance.background,
-      fontSize: 15,
+      color: appearance.onAccent,
+      fontSize: fontSize.detail,
       fontWeight: "800",
     },
 
@@ -1323,51 +1248,37 @@ const styles =
     },
 
     footer: {
-      color: "#7E8D83",
-      fontSize: 12,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       lineHeight: 18,
       textAlign: "center",
       marginTop: 13,
     },
 
-    emptyCard: {
-      alignItems: "center",
-
-      backgroundColor:
-        appearance.surface,
-
-      borderRadius: 18,
-      padding: 24,
-    },
+    emptyCard: { paddingVertical: space.xl, alignItems: "flex-start" },
 
     emptyTitle: {
       fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 18,
+      color: appearance.text,
+      fontSize: fontSize.item,
       fontWeight: '400',
     },
 
-    emptyDescription: {
-      color: appearance.muted,
-      fontSize: 13,
-      lineHeight: 20,
-      textAlign: "center",
-      marginTop: 7,
-    },
+    emptyDescription: { ...textStyles.detail, marginTop: space.sm },
 
     outlineButton: {
       borderWidth: 1,
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius: 13,
+      borderRadius: radius.control,
       paddingHorizontal: 18,
       paddingVertical: 12,
       marginTop: 18,
     },
 
     outlineButtonText: {
-      color: appearance.gold,
+      color: appearance.accent,
       fontWeight: "700",
     },
   });

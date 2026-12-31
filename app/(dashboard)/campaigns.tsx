@@ -1,4 +1,6 @@
-import { appearance } from '@/src/constants/appearance';
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
+import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
+import { appearance, controls, layout, radius, space, textStyles, fontSize } from '@/src/constants/appearance';
 import {
   router,
   useFocusEffect,
@@ -284,80 +286,17 @@ function CampaignsContent() {
                 true
               )
             }
-            tintColor={appearance.gold}
+            tintColor={appearance.accent}
           />
         }
       >
-        <Pressable
-          onPress={() =>
-            router.back()
-          }
-        >
-          <Text
-            style={
-              styles.back
-            }
-          >
-            ‹ Back
-          </Text>
-        </Pressable>
-
-        <View
-          style={
-            styles.header
-          }
-        >
-          <View
-            style={
-              styles.headerText
-            }
-          >
-            <Text
-              style={
-                styles.eyebrow
-              }
-            >
-              FLORE D’AMORE
-            </Text>
-
-            <Text
-              style={
-                styles.title
-              }
-            >
-              Offers & Coupons
-            </Text>
-
-            <Text
-              style={
-                styles.subtitle
-              }
-            >
-              Shared across all branches. Offers are public; Coupons are issued privately.
-            </Text>
-          </View>
-
-          {canCreateCampaign ? (
-            <Pressable
-              onPress={() =>
-                router.push(
-                  "/create-campaign"
-                )
-              }
-              style={
-                styles.addButton
-              }
-            >
-              <Text
-                style={
-                  styles.addButtonText
-                }
-              >
-                +
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
+        <WorkspaceHeader title="Offers & coupons" action={canCreateCampaign && campaigns.length > 0 &&
+          <Pressable accessibilityRole="button" accessibilityLabel="Create offer or coupon"
+            onPress={() => router.push("/create-campaign")} style={styles.addButton}>
+            <StaffIcon name="add" color={appearance.onAccent} size={22} />
+          </Pressable>
+        } />
+        <Text style={textStyles.detail}>Offers are public. Coupons are issued privately. Both apply across branches.</Text>
 
         {loading ? (
           <View
@@ -367,7 +306,7 @@ function CampaignsContent() {
           >
             <ActivityIndicator
               size="large"
-              color={appearance.gold}
+              color={appearance.accent}
             />
           </View>
         ) : null}
@@ -403,15 +342,7 @@ function CampaignsContent() {
                 styles.emptyTitle
               }
             >
-              No Offers or Coupons yet
-            </Text>
-
-            <Text
-              style={
-                styles.emptyDescription
-              }
-            >
-              Create an Offer for everyone or a Coupon to issue privately.
+              No offers or coupons yet
             </Text>
 
             {canCreateCampaign ? (
@@ -430,7 +361,7 @@ function CampaignsContent() {
                     styles.emptyButtonText
                   }
                 >
-                  Create Offer / Coupon
+                  Create offer or coupon
                 </Text>
               </Pressable>
             ) : null}
@@ -666,51 +597,8 @@ const styles =
     },
 
     container: {
-      padding: 22,
-      paddingBottom: 45,
-    },
-
-    back: {
-      color: appearance.gold,
-      fontSize: 16,
-      fontWeight: "700",
-      paddingVertical: 10,
-    },
-
-    header: {
-      flexDirection: "row",
-      alignItems:
-        "flex-start",
-      justifyContent:
-        "space-between",
-      marginTop: 15,
-    },
-
-    headerText: {
-      flex: 1,
-      paddingRight: 16,
-    },
-
-    eyebrow: {
-      color: appearance.gold,
-      fontSize: 11,
-      fontWeight: "700",
-      letterSpacing: 2,
-    },
-
-    title: {
-      fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 30,
-      fontWeight: '400',
-      marginTop: 8,
-    },
-
-    subtitle: {
-      color: appearance.muted,
-      fontSize: 14,
-      lineHeight: 21,
-      marginTop: 7,
+      width: "100%", maxWidth: layout.page, alignSelf: "center",
+      paddingHorizontal: space.gutter, paddingBottom: space.section,
     },
 
     addButton: {
@@ -719,7 +607,7 @@ const styles =
       borderRadius: 23,
 
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
 
       justifyContent:
         "center",
@@ -728,12 +616,6 @@ const styles =
         "center",
     },
 
-    addButtonText: {
-      color: appearance.background,
-      fontSize: 28,
-      lineHeight: 30,
-      fontWeight: "600",
-    },
 
     loading: {
       paddingVertical: 65,
@@ -743,7 +625,7 @@ const styles =
       backgroundColor:
         appearance.surface,
 
-      borderRadius: 18,
+      borderRadius: radius.panel,
       padding: 24,
       marginTop: 28,
     },
@@ -753,42 +635,21 @@ const styles =
       textAlign: "center",
     },
 
-    emptyCard: {
-      alignItems:
-        "center",
-
-      backgroundColor:
-        appearance.surface,
-
-      borderWidth: 1,
-      borderColor:
-        appearance.border,
-
-      borderRadius: 22,
-      padding: 28,
-      marginTop: 30,
-    },
+    emptyCard: { paddingVertical: space.xl, alignItems: "flex-start" },
 
     emptyTitle: {
       fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 20,
+      color: appearance.text,
+      fontSize: fontSize.item,
       fontWeight: '400',
     },
 
-    emptyDescription: {
-      color: appearance.muted,
-      fontSize: 14,
-      lineHeight: 21,
-      textAlign: "center",
-      marginTop: 8,
-    },
 
     emptyButton: {
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius: 13,
+      borderRadius: radius.control,
 
       paddingHorizontal: 20,
       paddingVertical: 13,
@@ -796,7 +657,7 @@ const styles =
     },
 
     emptyButtonText: {
-      color: appearance.background,
+      color: appearance.onAccent,
       fontWeight: "800",
     },
 
@@ -805,17 +666,7 @@ const styles =
       marginTop: 28,
     },
 
-    card: {
-      backgroundColor:
-        appearance.surface,
-
-      borderWidth: 1,
-      borderColor:
-        appearance.border,
-
-      borderRadius: 20,
-      padding: 18,
-    },
+    card: { ...controls.divider, paddingVertical: space.lg, gap: space.xs },
 
     cardHeader: {
       flexDirection: "row",
@@ -825,43 +676,43 @@ const styles =
 
     campaignName: {
       color: appearance.muted,
-      fontSize: 11,
+      fontSize: fontSize.caption,
       fontWeight: "700",
       letterSpacing: 1,
     },
 
     offerTitle: {
-      color: appearance.cream,
-      fontSize: 20,
+      color: appearance.text,
+      fontSize: fontSize.item,
       fontWeight: "800",
       marginTop: 5,
     },
 
     offerDescription: {
-      color: "#C1B7A7",
-      fontSize: 13,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       marginTop: 8,
     },
 
     statusBadge: {
-      borderRadius: 20,
+      borderRadius: radius.panel,
       paddingHorizontal: 10,
       paddingVertical: 6,
     },
 
     activeBadge: {
       backgroundColor:
-        "#173D2A",
+        appearance.surfaceRaised,
     },
 
     pausedBadge: {
       backgroundColor:
-        "#493B20",
+        appearance.warningSurface,
     },
 
     statusText: {
-      color: appearance.cream,
-      fontSize: 10,
+      color: appearance.text,
+      fontSize: fontSize.caption,
       fontWeight: "800",
       textTransform:
         "uppercase",
@@ -883,12 +734,12 @@ const styles =
 
     rowLabel: {
       color: appearance.muted,
-      fontSize: 12,
+      fontSize: fontSize.caption,
     },
 
     rowValue: {
-      color: appearance.cream,
-      fontSize: 12,
+      color: appearance.text,
+      fontSize: fontSize.caption,
       fontWeight: "700",
     },
 
@@ -901,16 +752,16 @@ const styles =
 
       borderWidth: 1,
       borderColor:
-        appearance.gold,
+        appearance.accent,
 
-      borderRadius: 13,
+      borderRadius: radius.control,
       paddingVertical: 12,
       marginTop: 18,
     },
 
     statusButtonText: {
-      color: appearance.gold,
-      fontSize: 13,
+      color: appearance.accent,
+      fontSize: fontSize.caption,
       fontWeight: "700",
     },
 
@@ -924,12 +775,12 @@ const styles =
       borderWidth: 1,
 
       borderColor:
-        "#8F4C46",
+        appearance.error,
 
       backgroundColor:
-        "#2D1C19",
+        appearance.errorSurface,
 
-      borderRadius: 13,
+      borderRadius: radius.control,
 
       paddingVertical: 12,
 
@@ -939,9 +790,9 @@ const styles =
 
     deleteButtonText: {
       color:
-        "#E38B80",
+        appearance.error,
 
-      fontSize: 13,
+      fontSize: fontSize.caption,
 
       fontWeight: "700",
     },

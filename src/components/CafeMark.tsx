@@ -1,7 +1,7 @@
 import { appearance } from '@/src/constants/appearance';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-export function CafeMark({ size = 72, color = appearance.gold }: { size?: number; color?: string }) {
+export function CafeMark({ size = 72, color = appearance.accent }: { size?: number; color?: string }) {
   return <Svg width={size} height={size} viewBox="0 0 80 80" fill="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
     <Circle cx="40" cy="40" r="37" stroke={color} strokeWidth="0.8" />
     <Circle cx="40" cy="40" r="32" stroke={color} strokeWidth="0.5" opacity="0.4" />

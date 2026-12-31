@@ -1,4 +1,5 @@
-import { appearance } from '@/src/constants/appearance';
+import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
+import { appearance, controls, layout, radius, space, fontSize } from '@/src/constants/appearance';
 import {
   router,
 } from "expo-router";
@@ -161,48 +162,11 @@ function RedemptionContent() {
                 true
               )
             }
-            tintColor={appearance.gold}
+            tintColor={appearance.accent}
           />
         }
       >
-        <Pressable
-          onPress={() =>
-            router.back()
-          }
-        >
-          <Text
-            style={
-              styles.back
-            }
-          >
-            ‹ Back
-          </Text>
-        </Pressable>
-
-        <Text
-          style={
-            styles.eyebrow
-          }
-        >
-          FLORE D’AMORE
-        </Text>
-
-        <Text
-          style={
-            styles.title
-          }
-        >
-          Redemption History
-        </Text>
-
-        <Text
-          style={
-            styles.description
-          }
-        >
-          Recently redeemed customer
-          coupons.
-        </Text>
+        <WorkspaceHeader title="Redemption history" />
 
         {loading ? (
           <View
@@ -212,7 +176,7 @@ function RedemptionContent() {
           >
             <ActivityIndicator
               size="large"
-              color={appearance.gold}
+              color={appearance.accent}
             />
           </View>
         ) : null}
@@ -393,55 +357,20 @@ const styles =
     },
 
     container: {
-      padding: 22,
-      paddingBottom: 40,
-    },
-
-    back: {
-      color: appearance.gold,
-      fontSize: 16,
-      fontWeight: "700",
-      paddingVertical: 10,
-    },
-
-    eyebrow: {
-      color: appearance.gold,
-      fontSize: 11,
-      fontWeight: "700",
-      letterSpacing: 2,
-      marginTop: 17,
-    },
-
-    title: {
-      fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 29,
-      fontWeight: '400',
-      marginTop: 8,
-    },
-
-    description: {
-      color: appearance.muted,
-      marginTop: 7,
+      width: "100%", maxWidth: layout.page, alignSelf: "center",
+      paddingHorizontal: space.gutter, paddingBottom: space.section,
     },
 
     loading: {
       paddingVertical: 60,
     },
 
-    messageCard: {
-      backgroundColor:
-        appearance.surface,
-
-      borderRadius: 18,
-      padding: 24,
-      marginTop: 25,
-    },
+    messageCard: { paddingVertical: space.xl, gap: space.xs },
 
     emptyTitle: {
       fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 18,
+      color: appearance.text,
+      fontSize: fontSize.item,
       fontWeight: '400',
       textAlign: "center",
     },
@@ -457,17 +386,7 @@ const styles =
       marginTop: 24,
     },
 
-    card: {
-      backgroundColor:
-        appearance.surface,
-
-      borderWidth: 1,
-      borderColor:
-        appearance.border,
-
-      borderRadius: 18,
-      padding: 17,
-    },
+    card: { ...controls.divider, paddingVertical: space.lg, gap: space.xs },
 
     cardTop: {
       flexDirection: "row",
@@ -481,7 +400,7 @@ const styles =
       borderRadius: 21,
 
       backgroundColor:
-        "#173D2A",
+        appearance.surfaceRaised,
 
       alignItems:
         "center",
@@ -491,20 +410,20 @@ const styles =
     },
 
     checkText: {
-      color: "#64CB87",
-      fontSize: 22,
+      color: appearance.success,
+      fontSize: fontSize.section,
       fontWeight: "800",
     },
 
     offer: {
-      color: appearance.cream,
-      fontSize: 16,
+      color: appearance.text,
+      fontSize: fontSize.body,
       fontWeight: "700",
     },
 
     token: {
-      color: appearance.gold,
-      fontSize: 12,
+      color: appearance.accent,
+      fontSize: fontSize.caption,
       marginTop: 4,
     },
 
@@ -523,12 +442,12 @@ const styles =
 
     label: {
       color: appearance.muted,
-      fontSize: 12,
+      fontSize: fontSize.caption,
     },
 
     value: {
-      color: "#DED4C5",
-      fontSize: 12,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       fontWeight: "600",
     },
   });

@@ -11,14 +11,13 @@ function page(member) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const mocks = {
-    '@/src/constants/appearance': { appearance: {} },
-    '@/src/constants/roles': { ROLE_LABELS: { staff: 'Staff' } },
+    '@/src/constants/appearance': { appearance: {}, fontSize: {}, controls: {}, layout: {}, space: {}, radius: {}, textStyles: {} },
+    './WorkspaceHeader': { WorkspaceHeader: ({ title, subtitle, action }) => React.createElement('header', null, title, subtitle, action) },
     'expo-router': { router: {} },
     'react/jsx-runtime': require('react/jsx-runtime'),
     'react-native': { Pressable: host('button'), ScrollView: host('main'), Text: host('span'), View: host('div'), StyleSheet: { create: x => x } },
     'react-native-safe-area-context': { SafeAreaView: host('section') },
     '../features/members/useRole': { useRole: () => ({ member }) },
-    './CafeMark': { CafeMark: () => null },
     './navigation/StaffNavigation': { StaffIcon: () => null },
   };
   new Function('require', 'module', 'exports', source)(name => {
@@ -30,7 +29,7 @@ function page(member) {
 test('activation content renders without a member and does not expose settings', () => {
   const html = page(null)({ allowWithoutMember: true });
   assert.match(html, /Create my account/);
-  assert.match(html, /STAFF ACCOUNT SETUP/);
+  assert.match(html, /Staff account setup/);
   assert.doesNotMatch(html, /Settings/);
 });
 test('staff pages still require a member by default', () => {

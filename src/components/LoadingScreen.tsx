@@ -1,4 +1,4 @@
-import { appearance } from '@/src/constants/appearance';
+import { appearance, textStyles, fontSize } from '@/src/constants/appearance';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -11,15 +11,15 @@ interface LoadingScreenProps {
 }
 
 export default function LoadingScreen({
-  message = "Preparing staff application...",
+  message = "Opening the café…",
 }: LoadingScreenProps) {
   return (
     <View style={styles.container}>
-      <Text style={styles.brand}>FLORE D’AMORE</Text>
+      <Text style={styles.brand}>Flore D’Amore</Text>
 
       <ActivityIndicator
         size="large"
-        color="#C99A43"
+        color={appearance.accent}
         style={styles.loader}
       />
 
@@ -37,20 +37,15 @@ const styles = StyleSheet.create({
     padding: 24,
   },
 
-  brand: {
-    color: appearance.cream,
-    fontSize: 24,
-    fontWeight: "700",
-    letterSpacing: 3,
-  },
+  brand: textStyles.title,
 
   loader: {
     marginTop: 28,
   },
 
   message: {
-    color: "#CBBFAE",
-    fontSize: 14,
+    color: appearance.muted,
+    fontSize: fontSize.detail,
     marginTop: 16,
     textAlign: "center",
   },

@@ -124,9 +124,9 @@ export default function FlyerPreview({
               0.94
             }
 
-            color="#000000"
+            color={appearance.qrInk}
 
-            backgroundColor="#FFFFFF"
+            backgroundColor={appearance.qrPaper}
           />
         </View>
       ) : null}
@@ -138,7 +138,7 @@ export default function FlyerPreview({
 const styles =
   StyleSheet.create({
     container: {
-      width: 340,
+      width: "100%", maxWidth: 340, alignSelf: "center",
 
       position:
         "relative",
@@ -147,14 +147,14 @@ const styles =
         "hidden",
 
       backgroundColor:
-        "#FFFFFF",
+        appearance.qrPaper,
 
       borderRadius: 5,
 
       borderWidth: 1,
 
       borderColor:
-        appearance.gold,
+        appearance.accent,
     },
 
 
@@ -181,7 +181,7 @@ const styles =
         "center",
 
       backgroundColor:
-        "#FFFFFF",
+        appearance.qrPaper,
 
       overflow:
         "hidden",

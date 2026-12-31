@@ -1,5 +1,5 @@
 import { ACCOUNT_PAUSED_MESSAGE } from "@/src/features/account/account.service";
-import { appearance } from '@/src/constants/appearance';
+import { appearance, controls, radius, space } from '@/src/constants/appearance';
 import { FirebaseError } from "firebase/app";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -30,7 +30,7 @@ export default function ActivateEmployeeScreen() {
     finally { setBusy(false); }
   }
 
-  if (isInitializing || isLoadingMember) return <StaffPage title="Activate invitation" settings={false} allowWithoutMember><ActivityIndicator color={appearance.gold} /></StaffPage>;
+  if (isInitializing || isLoadingMember) return <StaffPage title="Activate invitation" settings={false} allowWithoutMember><ActivityIndicator color={appearance.accent} /></StaffPage>;
   if (serviceError) return <Redirect href="/network-error" />;
   if (member?.active) return <Redirect href="/dashboard" />;
 
@@ -44,8 +44,8 @@ export default function ActivateEmployeeScreen() {
 
   return <StaffPage title="Activate invitation" settings={false} allowWithoutMember>
     {!user ? <>
-      <Text style={ui.muted}>One account works across your assigned branches. Already registered? Sign in with your existing email and password. Create an account only if you do not have one yet.</Text>
-      <Pressable accessibilityRole="button" disabled={busy} style={styles.link} onPress={() => router.replace({ pathname: "/login", params: { email: email.trim() } })}><Text style={ui.link}>I already have an account — sign in</Text></Pressable>
+      <Text style={ui.muted}>Use the email on your invitation. One account works across your assigned branches.</Text>
+      <Pressable accessibilityRole="button" disabled={busy} style={styles.link} onPress={() => router.replace({ pathname: "/login", params: { email: email.trim() } })}><Text style={ui.link}>Already registered? Sign in</Text></Pressable>
       <Text style={styles.label}>Invited email address</Text>
       <TextInput accessibilityLabel="Invited email address" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" editable={!busy} style={styles.input} />
       <Text style={styles.label}>Choose a password</Text>
@@ -64,7 +64,7 @@ export default function ActivateEmployeeScreen() {
           setMessage("Your account was created, but the verification email could not be sent. Use Send verification email to retry.");
         }
       })}><Text style={styles.buttonText}>Create my account</Text></Pressable>
-      <Text style={ui.muted}>An invitation does not create a login account. Create your account above if you are new. Password reset is for an existing account, including one previously used with Google.</Text>
+      <Text style={ui.muted}>Already used Google to sign in? You can set a password for that account.</Text>
       <Pressable accessibilityRole="button" disabled={busy} style={styles.link} onPress={() => void perform(async () => {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) throw new Error("Enter a valid email address first.");
         await resetPassword(email);
@@ -82,21 +82,21 @@ export default function ActivateEmployeeScreen() {
         if (!await refreshEmployeeVerification()) throw new Error("Your email is not verified yet. Open the link in your verification email first.");
         await refreshMember();
         setMessage("Access refreshed. If the invitation is still unavailable, confirm the email and branch with the owner.");
-      })}><Text style={styles.buttonText}>{user.emailVerified ? "Activate branch access" : "I verified my email — activate access"}</Text></Pressable>
+      })}><Text style={styles.buttonText}>{user.emailVerified ? "Activate branch access" : "I verified my email"}</Text></Pressable>
       {memberError && <Text style={ui.muted}>{memberError}</Text>}
-      <Pressable accessibilityRole="button" disabled={busy} style={styles.link} onPress={() => void perform(async () => { await logout(); router.replace("/login"); })}><Text style={ui.link}>Sign out / use another email</Text></Pressable>
+      <Pressable accessibilityRole="button" disabled={busy} style={styles.link} onPress={() => void perform(async () => { await logout(); router.replace("/login"); })}><Text style={ui.link}>Use another email</Text></Pressable>
     </>}
-    {(busy || isLoadingMember) && <ActivityIndicator color={appearance.gold} />}
+    {(busy || isLoadingMember) && <ActivityIndicator color={appearance.accent} />}
     {message && <Text accessibilityLiveRegion="polite" style={ui.muted}>{message}</Text>}
-    {error && <View style={styles.error}><Text accessibilityRole="alert" style={{ color: "#FFCAC4" }}>{error}</Text></View>}
+    {error && <View style={styles.error}><Text accessibilityRole="alert" style={{ color: appearance.error }}>{error}</Text></View>}
   </StaffPage>;
 }
 
 const styles = StyleSheet.create({
-  label: { color: appearance.cream, marginTop: 18, marginBottom: 8 },
-  input: { color: "#FFFFFF", backgroundColor: appearance.surface, borderColor: appearance.border, borderWidth: 1, borderRadius: 12, padding: 14, fontSize: 16 },
-  button: { backgroundColor: appearance.gold, padding: 16, borderRadius: 12, marginVertical: 14, alignItems: "center" },
-  buttonText: { color: appearance.background, fontWeight: "700" },
+  label: { color: appearance.text, marginTop: 18, marginBottom: 8 },
+  input: controls.field,
+  button: { ...controls.primary, marginVertical: space.lg },
+  buttonText: controls.primaryText,
   link: { paddingVertical: 14 },
-  error: { backgroundColor: "#42201E", padding: 14, borderRadius: 12, marginTop: 12 },
+  error: { backgroundColor: appearance.errorSurface, padding: 14, borderRadius: radius.control, marginTop: 12 },
 });

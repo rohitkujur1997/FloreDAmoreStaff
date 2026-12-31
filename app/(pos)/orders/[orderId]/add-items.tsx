@@ -1,9 +1,10 @@
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
 import { printKitchenTicket, type KitchenTicket } from "@/src/features/printers/printer.service";
 import { DishDetails, DishPhoto } from "@/src/features/menu/DishDetails";
 import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
 import { MenuFilters } from "@/src/features/menu/MenuFilters";
 import { filterMenuItems } from "@/src/features/menu/menu-search";
-import { appearance } from '@/src/constants/appearance';
+import { appearance, controls, layout, radius, space, textStyles, fontSize } from '@/src/constants/appearance';
 import {
     useCallback,
     useMemo,
@@ -560,12 +561,12 @@ function AddItemsContent() {
     ((isNewOrder || orderStatus === "billing") && cartItems.length === 0);
   const title = isNewOrder ? "New order" : "Edit items";
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+    <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView style={styles.content} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <WorkspaceHeader title={title} />
         {loading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color={appearance.gold} />
+            <ActivityIndicator size="large" color={appearance.accent} />
             <Text style={styles.muted}>Loading menu…</Text>
           </View>
         ) : (
@@ -586,7 +587,9 @@ function AddItemsContent() {
               keyboardDismissMode="on-drag"
               contentContainerStyle={styles.list}
               renderSectionHeader={({ section }) => (
-                <Text accessibilityRole="header" style={styles.sectionTitle}>{section.title}</Text>
+                <Text accessibilityRole="header" style={[styles.sectionTitle, section.key !== "selected" && cartItems.length > 0 && styles.afterCart]}>
+                  {section.title}
+                </Text>
               )}
               ListFooterComponent={remainingItems.length === 0 ? (
                 <View style={styles.empty}>
@@ -601,6 +604,7 @@ function AddItemsContent() {
                 const quantity = quantities[item.id] ?? 0;
                 const stepper = (
                   <View style={styles.quantityContainer}>
+                    {quantity > 0 && <>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Remove one ${item.name}`}
@@ -608,9 +612,10 @@ function AddItemsContent() {
                       onPress={() => decreaseQuantity(item)}
                       style={[styles.quantityButton, (quantity === 0 || saving) && styles.disabled]}
                     >
-                      <Text style={styles.quantityText}>−</Text>
+                      <StaffIcon name="remove" size={20} />
                     </Pressable>
                     <Text style={styles.quantity} accessibilityLabel={`${quantity} selected`}>{quantity}</Text>
+                    </>}
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Add one ${item.name}`}
@@ -618,7 +623,7 @@ function AddItemsContent() {
                       onPress={() => increaseQuantity(item)}
                       style={[styles.quantityButton, styles.addButton, (!item.available || saving) && styles.disabled]}
                     >
-                      <Text style={[styles.quantityText, styles.addText]}>+</Text>
+                      <StaffIcon name="add" size={20} color={appearance.onAccent} />
                     </Pressable>
                   </View>
                 );
@@ -632,7 +637,7 @@ function AddItemsContent() {
                         onPress={() => openDish(item)}
                         style={[styles.itemInfo, styles.selectedDetails]}
                       >
-                        <Text style={styles.selectedName}>{item.name} <Text style={styles.dishChevron}>›</Text></Text>
+                        <Text style={styles.selectedName}>{item.name}</Text>
                         <Text style={styles.price}>₹{(item.price * quantity).toFixed(2)}</Text>
                       </Pressable>
                       {stepper}
@@ -652,16 +657,11 @@ function AddItemsContent() {
                       <View style={styles.itemInfo}>
                         <Text style={styles.itemName}>{item.name}</Text>
                         {item.description ? <Text style={styles.muted} numberOfLines={2}>{item.description}</Text> : null}
-                      </View>
-                      <Text accessibilityElementsHidden importantForAccessibility="no" style={styles.dishChevron}>›</Text>
-                    </Pressable>
-                    <View style={styles.dishControls}>
-                      <View style={styles.itemInfo}>
                         <Text style={styles.price}>₹{item.price.toFixed(2)}</Text>
                         {!item.available && <Text style={styles.unavailable}>Unavailable</Text>}
                       </View>
-                      {stepper}
-                    </View>
+                    </Pressable>
+                    {stepper}
                   </View>
                 );
               }}
@@ -683,7 +683,7 @@ function AddItemsContent() {
                 style={[styles.saveButton, saveDisabled && styles.disabled]}
               >
                 {saving
-                  ? <ActivityIndicator color={appearance.cream} />
+                  ? <ActivityIndicator color={appearance.text} />
                   : <Text style={styles.saveText}>{isNewOrder ? "Create order" : "Save items"}</Text>}
               </Pressable>
             </View>
@@ -718,55 +718,40 @@ export default function AddItemsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: appearance.background },
-  content: { flex: 1, paddingHorizontal: 20 },
+  screen: controls.page,
+  content: { flex: 1, paddingHorizontal: space.gutter },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
   list: { paddingBottom: 12 },
-  sectionTitle: { color: appearance.cream, fontSize: 17, fontWeight: "700", marginTop: 4, marginBottom: 10 },
+  sectionTitle: textStyles.section,
+  afterCart: { marginTop: space.gutter },
   empty: { alignItems: "center", padding: 28, gap: 6 },
-  itemCard: {
-    padding: 14, gap: 12, marginBottom: 10, borderRadius: 18, borderWidth: 1,
-    borderColor: appearance.border, backgroundColor: appearance.surface,
-  },
-  selectedCard: { flexDirection: "row", alignItems: "center", borderColor: "#A8894F", backgroundColor: "#193625" },
-  selectedDetails: { minHeight: 44, justifyContent: "center" },
-  selectedName: { color: appearance.cream, fontSize: 15, fontWeight: "700" },
-  dishChevron: { color: appearance.gold, fontSize: 20 },
-  dishHeading: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12 },
-  dishImage: { width: 72, aspectRatio: 3 / 2, borderRadius: 12 },
-  itemInfo: { flex: 1, gap: 4 },
-  itemName: { color: appearance.cream, fontSize: 20, fontFamily: appearance.displayFont },
-  muted: { color: appearance.muted, fontSize: 13, lineHeight: 18 },
-  dishControls: {
-    flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 8,
-    borderTopWidth: 1, borderTopColor: appearance.border,
-  },
-  price: { color: appearance.gold, fontSize: 16, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  unavailable: { color: "#E5A5A5", fontSize: 12 },
-  quantityContainer: {
-    flexDirection: "row", alignItems: "center", borderRadius: 14, padding: 2,
-    backgroundColor: appearance.background,
-  },
-  quantityButton: {
-    width: 44, height: 44, borderRadius: 12, justifyContent: "center", alignItems: "center",
-    backgroundColor: appearance.surfaceRaised,
-  },
-  addButton: { backgroundColor: appearance.gold },
-  quantityText: { color: appearance.cream, fontSize: 22, fontWeight: "600" },
-  addText: { color: appearance.background },
-  quantity: { minWidth: 32, textAlign: "center", color: appearance.cream, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  itemCard: { ...controls.divider, flexDirection: "row", alignItems: "center", paddingVertical: space.md, gap: space.sm },
+  selectedCard: { paddingVertical: space.sm },
+  selectedDetails: { minHeight: layout.target, justifyContent: "center" },
+  selectedName: { ...textStyles.body, fontWeight: "600" },
+  dishHeading: { flex: 1, minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space.md },
+  dishImage: { width: "28%", maxWidth: 96, aspectRatio: 1, borderRadius: radius.control },
+  itemInfo: { flex: 1, gap: space.xs },
+  itemName: { ...textStyles.section, fontSize: fontSize.item },
+  muted: textStyles.detail,
+  price: textStyles.amount,
+  unavailable: { ...textStyles.detail, color: appearance.error },
+  quantityContainer: { flexDirection: "row", alignItems: "center" },
+  quantityButton: { width: layout.target, height: layout.target, borderRadius: radius.control, justifyContent: "center", alignItems: "center", backgroundColor: appearance.surface },
+  addButton: { backgroundColor: appearance.accent },
+  quantity: { minWidth: 32, textAlign: "center", color: appearance.text, fontWeight: "700", fontVariant: ["tabular-nums"] },
   disabled: { opacity: 0.42 },
-  checkoutHint: { color: appearance.muted, fontSize: 13, lineHeight: 18, paddingVertical: 6 },
+  checkoutHint: { color: appearance.muted, fontSize: fontSize.caption, lineHeight: 18, paddingVertical: 6 },
   footer: {
     flexDirection: "row", alignItems: "center", gap: 8, padding: 10, marginTop: 4, marginBottom: 8,
-    backgroundColor: appearance.cream, borderRadius: 18,
+    backgroundColor: appearance.cream, borderRadius: radius.panel,
   },
   total: { flex: 1, gap: 3, paddingLeft: 4 },
-  footerLabel: { color: appearance.olive, fontSize: 12, fontWeight: "600" },
-  subtotal: { color: appearance.background, fontSize: 22, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  footerLabel: { color: appearance.olive, fontSize: fontSize.caption, fontWeight: "600" },
+  subtotal: { color: appearance.text, fontSize: fontSize.section, fontWeight: "700", fontVariant: ["tabular-nums"] },
   saveButton: {
-    minHeight: 50, minWidth: 126, paddingHorizontal: 14, borderRadius: 12,
-    alignItems: "center", justifyContent: "center", backgroundColor: appearance.background,
+    minHeight: 50, minWidth: 126, paddingHorizontal: 14, borderRadius: radius.control,
+    alignItems: "center", justifyContent: "center", backgroundColor: appearance.accent,
   },
-  saveText: { color: appearance.cream, fontWeight: "800", fontSize: 14 },
+  saveText: { color: appearance.onAccent, fontWeight: "800", fontSize: fontSize.detail },
 });

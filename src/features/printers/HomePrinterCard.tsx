@@ -1,8 +1,9 @@
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
 import { useCallback, useRef, useState } from "react";
 import { router, useFocusEffect } from "expo-router";
 import Svg, { Path, Rect } from "react-native-svg";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { appearance } from "@/src/constants/appearance";
+import { appearance, controls, layout, radius, space, textStyles, fontSize } from "@/src/constants/appearance";
 import { HomePrinterPicker } from "./HomePrinterPicker";
 import { checkBluetoothPrinter } from "./bluetooth-printer";
 import { loadAutoPrintKot, loadPrinterSettings, saveAutoPrintKot } from "./printer.service";
@@ -90,7 +91,7 @@ export function HomePrinterStatus({ printerState }: { printerState: HomePrinter 
   const { branchId, status, printer, busy, checking, supported, check, selectPrinter } = printerState;
   const [pickerOpen, setPickerOpen] = useState(false);
   const online = status === "reachable";
-  const label = online ? "Your printer is online" : "Your printer is offline";
+  const label = supported ? "Receipt printer" : "Printer settings";
   const checkingConnection = supported && (checking || status === "loading");
   return (
     <View style={styles.card}>
@@ -103,19 +104,19 @@ export function HomePrinterStatus({ printerState }: { printerState: HomePrinter 
           style={[styles.row, styles.statusAction]}
         >
           <View style={styles.icon}>
-            <Svg width={20} height={20} viewBox="0 0 24 24" stroke={appearance.gold} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <Svg width={20} height={20} viewBox="0 0 24 24" stroke={appearance.accent} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round">
               <Path d="M7 8V3h10v5M7 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-3M5 12h2" />
               <Rect x={7} y={14} width={10} height={7} rx={1} />
             </Svg>
           </View>
           <Text style={[styles.title, styles.copy]}>{label}</Text>
         </Pressable>
-        <Text accessibilityLiveRegion="polite" style={[styles.badge, online && styles.reachable]}>
-          {checkingConnection ? "Checking" : online ? "Online" : "Offline"}
-        </Text>
+        {supported ? <Text accessibilityLiveRegion="polite" style={[styles.badge, online && styles.reachable]}>
+          {checkingConnection ? "Checking…" : online ? "Online" : status === "unset" ? "Set up" : status === "paired" ? "Paired" : status === "unavailable" ? "Unavailable" : "Offline"}
+        </Text> : <StaffIcon name="next" color={appearance.muted} size={18} />}
         {supported && !!printer && (
           <Pressable accessibilityRole="button" accessibilityLabel="Check printer connection" disabled={busy || status === "loading"} onPress={() => void check()} style={styles.action}>
-            <Text style={styles.refresh}>↻</Text>
+            <StaffIcon name="refresh" size={20} />
           </Pressable>
         )}
       </View>
@@ -156,23 +157,23 @@ export function HomeKotControl({ printerState }: { printerState: HomePrinter }) 
 }
 
 const styles = StyleSheet.create({
-  card: { borderColor: appearance.border, borderWidth: 1, borderRadius: 16, padding: 10, marginBottom: 12, backgroundColor: appearance.surface, gap: 6 },
+  card: { ...controls.divider, paddingVertical: space.sm },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   copy: { flex: 1, gap: 4 },
-  title: { color: appearance.cream, fontWeight: "700", fontSize: 16 },
-  status: { color: appearance.muted, fontSize: 13 },
-  link: { color: appearance.gold, fontWeight: "700" },
-  statusAction: { flex: 1, minHeight: 44 },
-  icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: appearance.background, alignItems: "center", justifyContent: "center" },
-  badge: { overflow: "hidden", borderRadius: 10, backgroundColor: appearance.background, color: appearance.muted, paddingHorizontal: 8, paddingVertical: 5, fontSize: 11, fontWeight: "700" },
-  reachable: { color: "#86D6A2" },
-  action: { minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "center" },
-  refresh: { color: appearance.gold, fontSize: 24 },
-  kot: { padding: 14, minHeight: 72 },
+  title: { color: appearance.text, fontWeight: "700", fontSize: fontSize.body },
+  status: { color: appearance.muted, fontSize: fontSize.caption },
+  link: { color: appearance.accent, fontWeight: "700" },
+  statusAction: { flex: 1, minHeight: layout.target },
+  icon: { alignItems: "center", justifyContent: "center" },
+  badge: textStyles.detail,
+  reachable: { color: appearance.success },
+  action: { minHeight: layout.target, minWidth: layout.target, justifyContent: "center", alignItems: "center" },
+
+  kot: { paddingVertical: space.lg },
   options: { flexDirection: "row", gap: 6 },
-  option: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center", padding: 8, borderRadius: 10, borderWidth: 1, borderColor: appearance.border },
-  selectedOption: { backgroundColor: appearance.gold, borderColor: appearance.gold },
-  selectedText: { color: appearance.background },
+  option: { minHeight: layout.target, minWidth: layout.target, alignItems: "center", justifyContent: "center", padding: 8, borderRadius: radius.control, borderWidth: 1, borderColor: appearance.border },
+  selectedOption: { backgroundColor: appearance.accent, borderColor: appearance.accent },
+  selectedText: { color: appearance.onAccent },
   disabled: { opacity: 0.55 },
-  error: { color: "#FFB4AB", fontSize: 13 },
+  error: { color: appearance.error, fontSize: fontSize.caption },
 });

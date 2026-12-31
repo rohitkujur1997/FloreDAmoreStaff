@@ -1,4 +1,5 @@
-import { appearance } from '@/src/constants/appearance';
+import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
+import { appearance, controls, layout, radius, space, fontSize } from '@/src/constants/appearance';
 import {
   router,
 } from "expo-router";
@@ -67,25 +68,19 @@ function CreateCampaignContent() {
   const [
     name,
     setName,
-  ] = useState(
-    "Flyer Offer"
-  );
+  ] = useState("");
 
 
   const [
     offerTitle,
     setOfferTitle,
-  ] = useState(
-    "Flat 25% Off"
-  );
+  ] = useState("");
 
 
   const [
     offerDescription,
     setOfferDescription,
-  ] = useState(
-    "On orders above ₹399"
-  );
+  ] = useState("");
 
 
   const [
@@ -109,17 +104,13 @@ function CreateCampaignContent() {
   const [
     discountValue,
     setDiscountValue,
-  ] = useState(
-    "25"
-  );
+  ] = useState("");
 
 
   const [
     minimumOrder,
     setMinimumOrder,
-  ] = useState(
-    "399"
-  );
+  ] = useState("");
 
 
   const [
@@ -144,6 +135,7 @@ function CreateCampaignContent() {
 
   const previewText =
     useMemo(() => {
+      if (!discountValue) return "Enter a discount";
 
       if (
         discountType ===
@@ -177,6 +169,11 @@ function CreateCampaignContent() {
       return;
     }
 
+
+    if (!name.trim() || !offerTitle.trim() || !offerDescription.trim() || !discountValue.trim()) {
+      Alert.alert("Missing details", "Enter a name, title, description and discount.");
+      return;
+    }
 
     const parsedDiscount =
       Number(
@@ -294,86 +291,7 @@ function CreateCampaignContent() {
         keyboardShouldPersistTaps="handled"
       >
 
-        <Pressable
-          onPress={() =>
-            router.back()
-          }
-        >
-
-          <Text
-            style={
-              styles.back
-            }
-          >
-            ‹ Back
-          </Text>
-
-        </Pressable>
-
-
-        <Text
-          style={
-            styles.eyebrow
-          }
-        >
-          CAMPAIGNS
-        </Text>
-
-
-        <Text
-          style={
-            styles.title
-          }
-        >
-          Create Offer / Coupon
-        </Text>
-
-
-        <Text
-          style={
-            styles.subtitle
-          }
-        >
-          Define the offer before generating unique coupons.
-        </Text>
-
-
-        <View
-          style={
-            styles.previewCard
-          }
-        >
-
-          <Text
-            style={
-              styles.previewLabel
-            }
-          >
-            OFFER PREVIEW
-          </Text>
-
-
-          <Text
-            style={
-              styles.previewOffer
-            }
-          >
-            {previewText}
-          </Text>
-
-
-          <Text
-            style={
-              styles.previewDescription
-            }
-          >
-            {
-              offerDescription ||
-              "Offer description"
-            }
-          </Text>
-
-        </View>
+        <WorkspaceHeader title="New offer or coupon" />
 
 
         <Text
@@ -381,7 +299,7 @@ function CreateCampaignContent() {
             styles.sectionTitle
           }
         >
-          Offer / Coupon details
+          Details
         </Text>
 
 
@@ -394,15 +312,15 @@ function CreateCampaignContent() {
         </Text>
 
 
-        <TextInput
+        <TextInput accessibilityLabel="Name"
           value={
             name
           }
           onChangeText={
             setName
           }
-          placeholder="August Flyer Offer"
-          placeholderTextColor="#68756D"
+          placeholder="e.g. Weekday coffee"
+          placeholderTextColor={appearance.muted}
           style={
             styles.input
           }
@@ -418,15 +336,15 @@ function CreateCampaignContent() {
         </Text>
 
 
-        <TextInput
+        <TextInput accessibilityLabel="Offer title"
           value={
             offerTitle
           }
           onChangeText={
             setOfferTitle
           }
-          placeholder="Flat 25% Off"
-          placeholderTextColor="#68756D"
+          placeholder="e.g. 15% off coffee"
+          placeholderTextColor={appearance.muted}
           style={
             styles.input
           }
@@ -442,15 +360,15 @@ function CreateCampaignContent() {
         </Text>
 
 
-        <TextInput
+        <TextInput accessibilityLabel="Offer description"
           value={
             offerDescription
           }
           onChangeText={
             setOfferDescription
           }
-          placeholder="On orders above ₹399"
-          placeholderTextColor="#68756D"
+          placeholder="Describe when the discount applies"
+          placeholderTextColor={appearance.muted}
           multiline
           style={[
             styles.input,
@@ -664,7 +582,7 @@ function CreateCampaignContent() {
           </Text>
 
 
-          <TextInput
+          <TextInput accessibilityLabel="Discount"
             value={
               discountValue
             }
@@ -673,7 +591,7 @@ function CreateCampaignContent() {
             }
             keyboardType="numeric"
             placeholder="25"
-            placeholderTextColor="#68756D"
+            placeholderTextColor={appearance.muted}
             style={
               styles.numericInput
             }
@@ -706,7 +624,7 @@ function CreateCampaignContent() {
           </Text>
 
 
-          <TextInput
+          <TextInput accessibilityLabel="Minimum order"
             value={
               minimumOrder
             }
@@ -715,7 +633,7 @@ function CreateCampaignContent() {
             }
             keyboardType="numeric"
             placeholder="399"
-            placeholderTextColor="#68756D"
+            placeholderTextColor={appearance.muted}
             style={
               styles.numericInput
             }
@@ -939,7 +857,7 @@ function CreateCampaignContent() {
             isSaving
               ? (
                   <ActivityIndicator
-                    color={appearance.background}
+                    color={appearance.onAccent}
                   />
                 )
               : (
@@ -995,100 +913,27 @@ const styles =
     },
 
     container: {
-      padding: 22,
-      paddingBottom: 50,
-    },
-
-    back: {
-      color: appearance.gold,
-      fontSize: 16,
-      fontWeight: "700",
-      paddingVertical: 10,
-    },
-
-    eyebrow: {
-      color: appearance.gold,
-      fontSize: 11,
-      fontWeight: "700",
-      letterSpacing: 2,
-      marginTop: 16,
-    },
-
-    title: {
-      fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 30,
-      fontWeight: '400',
-      marginTop: 8,
-    },
-
-    subtitle: {
-      color: appearance.muted,
-      fontSize: 14,
-      lineHeight: 21,
-      marginTop: 8,
-    },
-
-    previewCard: {
-      backgroundColor:
-        appearance.surface,
-      borderWidth: 1,
-      borderColor:
-        appearance.gold,
-      borderRadius: 22,
-      padding: 22,
-      marginTop: 26,
-    },
-
-    previewLabel: {
-      color: appearance.gold,
-      fontSize: 10,
-      fontWeight: "700",
-      letterSpacing: 1.8,
-    },
-
-    previewOffer: {
-      color: appearance.cream,
-      fontSize: 31,
-      fontWeight: "800",
-      marginTop: 13,
-    },
-
-    previewDescription: {
-      color: "#C5BAAA",
-      fontSize: 14,
-      marginTop: 7,
+      width: "100%", maxWidth: layout.page, alignSelf: "center",
+      paddingHorizontal: space.gutter, paddingBottom: space.section,
     },
 
     sectionTitle: {
       fontFamily: appearance.displayFont,
-      color: appearance.cream,
-      fontSize: 19,
+      color: appearance.text,
+      fontSize: fontSize.item,
       fontWeight: '400',
       marginTop: 30,
       marginBottom: 15,
     },
 
     label: {
-      color: "#D7CCBB",
-      fontSize: 13,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       fontWeight: "600",
       marginBottom: 8,
     },
 
-    input: {
-      minHeight: 54,
-      backgroundColor:
-        appearance.background,
-      borderWidth: 1,
-      borderColor:
-        appearance.border,
-      borderRadius: 14,
-      color: "#FFFFFF",
-      fontSize: 15,
-      paddingHorizontal: 15,
-      marginBottom: 18,
-    },
+    input: { ...controls.field, marginBottom: 18, },
 
     descriptionInput: {
       minHeight: 90,
@@ -1101,7 +946,7 @@ const styles =
       flexDirection: "row",
       backgroundColor:
         appearance.background,
-      borderRadius: 14,
+      borderRadius: radius.control,
       padding: 4,
       marginBottom: 18,
     },
@@ -1113,22 +958,22 @@ const styles =
       justifyContent:
         "center",
       minHeight: 44,
-      borderRadius: 11,
+      borderRadius: radius.control,
     },
 
     segmentActive: {
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     segmentText: {
       color: appearance.muted,
-      fontSize: 13,
+      fontSize: fontSize.caption,
       fontWeight: "700",
     },
 
     segmentTextActive: {
-      color: appearance.background,
+      color: appearance.onAccent,
     },
 
     moneyInput: {
@@ -1140,28 +985,28 @@ const styles =
       borderWidth: 1,
       borderColor:
         appearance.border,
-      borderRadius: 14,
+      borderRadius: radius.control,
       marginBottom: 18,
     },
 
     inputPrefix: {
-      color: appearance.gold,
-      fontSize: 17,
+      color: appearance.accent,
+      fontSize: fontSize.body,
       fontWeight: "700",
       marginLeft: 15,
     },
 
     numericInput: {
       flex: 1,
-      color: "#FFFFFF",
-      fontSize: 16,
+      color: appearance.text,
+      fontSize: fontSize.body,
       paddingHorizontal: 12,
       paddingVertical: 14,
     },
 
     helperText: {
       color: appearance.muted,
-      fontSize: 12,
+      fontSize: fontSize.caption,
       lineHeight: 18,
       marginBottom: 13,
     },
@@ -1178,39 +1023,39 @@ const styles =
         appearance.border,
       backgroundColor:
         appearance.surface,
-      borderRadius: 13,
+      borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
     },
 
     validityButtonActive: {
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
       borderColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     validityText: {
-      color: "#B9C1BB",
-      fontSize: 13,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       fontWeight: "700",
     },
 
     validityTextActive: {
-      color: appearance.background,
+      color: appearance.onAccent,
     },
 
     summaryCard: {
       backgroundColor:
         appearance.surface,
-      borderRadius: 18,
+      borderRadius: radius.panel,
       padding: 18,
       marginTop: 28,
     },
 
     summaryTitle: {
-      color: appearance.cream,
-      fontSize: 16,
+      color: appearance.text,
+      fontSize: fontSize.body,
       fontWeight: "700",
       marginBottom: 13,
     },
@@ -1224,12 +1069,12 @@ const styles =
 
     summaryLabel: {
       color: appearance.muted,
-      fontSize: 13,
+      fontSize: fontSize.caption,
     },
 
     summaryValue: {
-      color: appearance.cream,
-      fontSize: 13,
+      color: appearance.text,
+      fontSize: fontSize.caption,
       fontWeight: "700",
     },
 
@@ -1240,14 +1085,14 @@ const styles =
       justifyContent:
         "center",
       backgroundColor:
-        appearance.gold,
-      borderRadius: 14,
+        appearance.accent,
+      borderRadius: radius.control,
       marginTop: 26,
     },
 
     createButtonText: {
-      color: appearance.background,
-      fontSize: 16,
+      color: appearance.onAccent,
+      fontSize: fontSize.body,
       fontWeight: "800",
     },
 
@@ -1256,8 +1101,8 @@ const styles =
     },
 
     footerNote: {
-      color: "#7E8D83",
-      fontSize: 12,
+      color: appearance.muted,
+      fontSize: fontSize.caption,
       lineHeight: 18,
       textAlign: "center",
       marginTop: 13,

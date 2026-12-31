@@ -35,7 +35,7 @@ function CustomerAnalyticsContent() {
   }, [businessId, customerId, retry]));
 
   return <StaffPage title="Customer analytics" back>
-    {loading && <ActivityIndicator color={appearance.gold} />}
+    {loading && <ActivityIndicator color={appearance.accent} />}
     {error && <><Text style={ui.muted}>{error}</Text><Pressable onPress={() => setRetry(value => value + 1)}><Text style={ui.link}>Retry</Text></Pressable></>}
     {data && <>
       <View style={ui.card}>
@@ -45,7 +45,7 @@ function CustomerAnalyticsContent() {
         {data.customer && <Text style={ui.cardText}>Account: {data.customer.status}</Text>}
       </View>
       <Text style={ui.section}>Paid bill summary</Text>
-      <Text style={ui.muted}>Based on bills linked to this customer in the current business. Unpaid and cancelled bills are excluded from spending.</Text>
+      <Text style={ui.muted}>Spending includes paid bills linked to this customer at this branch.</Text>
       {[
         ["Paid bills", String(data.summary.paidBills)],
         ["Total spent", money(data.summary.totalSpent)],
@@ -55,7 +55,7 @@ function CustomerAnalyticsContent() {
         ["Pending bills", String(data.summary.pendingBills)],
         ["First paid visit", data.summary.firstVisit?.toLocaleDateString("en-IN") ?? "—"],
         ["Last paid visit", data.summary.lastVisit?.toLocaleDateString("en-IN") ?? "—"],
-      ].map(([label, value]) => <View key={label} style={[ui.row, { marginTop: 8, justifyContent: "space-between" }]}><Text style={ui.muted}>{label}</Text><Text style={ui.rowTitle}>{value}</Text></View>)}
+      ].map(([label, value]) => <View key={label} style={[ui.row, { flexWrap: "wrap", justifyContent: "space-between" }]}><Text style={ui.muted}>{label}</Text><Text style={ui.rowTitle}>{value}</Text></View>)}
       <Text style={ui.section}>Linked bills</Text>
       {!data.bills.length && <Text style={ui.muted}>No bills linked to this customer yet.</Text>}
       {data.bills.slice(0, visibleBills).map(bill => <StaffRow key={bill.id} title={`Bill #${bill.orderNumber} · ${money(bill.grandTotal)}`} description={`${bill.status} · ${(bill.paidAt ?? bill.createdAt)?.toDate().toLocaleDateString("en-IN") ?? "Date unavailable"}${bill.coupon?.displayCode ? ` · Coupon ${bill.coupon.displayCode}` : ""}`} onPress={() => router.push({ pathname: "/(pos)/orders/[orderId]", params: { orderId: bill.id } })} />)}

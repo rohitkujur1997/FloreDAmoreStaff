@@ -1,852 +1,174 @@
-import { appearance } from '@/src/constants/appearance';
-import {
-  Image,
-  PanResponder,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-
-import type {
-  FlyerTemplate,
-  QrPlacement,
-} from "../flyer-template.types";
-
+import { useEffect, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
+import { appearance, controls, layout, radius, space, textStyles } from "@/src/constants/appearance";
+import type { FlyerTemplate, QrPlacement } from "../flyer-template.types";
+import { moveQr, resizeQr } from "../placement";
 
 interface Props {
   template: FlyerTemplate;
-
   placement: QrPlacement;
-
-  onChange:
-    (
-      placement:
-        QrPlacement
-    ) => void;
+  onChange: (placement: QrPlacement) => void;
 }
 
+const step = 0.025;
+const handle = 24;
+const directions = { left: [-step, 0], right: [step, 0], up: [0, -step], down: [0, step] } as const;
 
-interface EditorSize {
-  width: number;
-
-  height: number;
-}
-
-
-const MIN_QR_SIZE =
-  0.05;
-
-const ABSOLUTE_MAX_QR_SIZE =
-  0.9;
-
-const BUTTON_STEP =
-  0.025;
-
-
-function clamp(
-  value: number,
-  min: number,
-  max: number
-) {
-  return Math.max(
-    min,
-    Math.min(
-      value,
-      max
-    )
-  );
-}
-
-
-export default function QrPlacementEditor({
-  template,
-  placement,
-  onChange,
-}: Props) {
-  const [
-    editorSize,
-    setEditorSize,
-  ] =
-    useState<EditorSize>({
-      width: 0,
-      height: 0,
-    });
-
-
-  const placementRef =
-    useRef(
-      placement
-    );
-
-  const dragStartRef =
-    useRef(
-      placement
-    );
-
-  const resizeStartRef =
-    useRef(
-      placement
-    );
-
-
+export default function QrPlacementEditor({ template, placement, onChange }: Props) {
+  const [width, setWidth] = useState(0);
+  const aspect = template.imageWidth / template.imageHeight;
+  const current = useSharedValue(placement);
+  const start = useSharedValue(placement);
   useEffect(() => {
-    placementRef.current =
-      placement;
-  }, [
-    placement,
-  ]);
-
-
-  /*
-   * =====================================================
-   * MAXIMUM SIZE AT CURRENT LOCATION
-   * =====================================================
-   */
-
-  function getMaximumSize(
-    current:
-      QrPlacement
-  ) {
-    if (
-      editorSize.width <= 0 ||
-      editorSize.height <= 0
-    ) {
-      return ABSOLUTE_MAX_QR_SIZE;
-    }
-
-
-    const maxByWidth =
-      1 - current.x;
-
-
-    const maxByHeight =
-      (
-        1 - current.y
-      ) *
-      editorSize.height /
-      editorSize.width;
-
-
-    return Math.max(
-      MIN_QR_SIZE,
-
-      Math.min(
-        maxByWidth,
-        maxByHeight,
-        ABSOLUTE_MAX_QR_SIZE
-      )
-    );
-  }
-
-
-  /*
-   * =====================================================
-   * DRAG QR
-   * =====================================================
-   */
-
-  const dragResponder =
-    useMemo(
-      () =>
-        PanResponder.create({
-          onStartShouldSetPanResponder:
-            () => true,
-
-          onMoveShouldSetPanResponder:
-            () => true,
-
-
-          onPanResponderGrant:
-            () => {
-              dragStartRef.current =
-                placementRef.current;
-            },
-
-
-          onPanResponderMove:
-            (
-              _,
-              gesture
-            ) => {
-              if (
-                editorSize.width <= 0 ||
-                editorSize.height <= 0
-              ) {
-                return;
-              }
-
-
-              const start =
-                dragStartRef.current;
-
-
-              const nextX =
-                start.x +
-                gesture.dx /
-                  editorSize.width;
-
-
-              const nextY =
-                start.y +
-                gesture.dy /
-                  editorSize.height;
-
-
-              const qrPixelSize =
-                start.size *
-                editorSize.width;
-
-
-              const qrHeightFraction =
-                qrPixelSize /
-                editorSize.height;
-
-
-              const clampedX =
-                clamp(
-                  nextX,
-                  0,
-                  1 -
-                    start.size
-                );
-
-
-              const clampedY =
-                clamp(
-                  nextY,
-                  0,
-                  1 -
-                    qrHeightFraction
-                );
-
-
-              onChange({
-                ...start,
-
-                x:
-                  clampedX,
-
-                y:
-                  clampedY,
-              });
-            },
-        }),
-
-      [
-        editorSize,
-        onChange,
-      ]
-    );
-
-
-  /*
-   * =====================================================
-   * DRAG RESIZE HANDLE
-   * =====================================================
-   */
-
-  const resizeResponder =
-    useMemo(
-      () =>
-        PanResponder.create({
-          onStartShouldSetPanResponder:
-            () => true,
-
-          onMoveShouldSetPanResponder:
-            () => true,
-
-
-          onPanResponderGrant:
-            () => {
-              resizeStartRef.current =
-                placementRef.current;
-            },
-
-
-          onPanResponderMove:
-            (
-              _,
-              gesture
-            ) => {
-              if (
-                editorSize.width <= 0 ||
-                editorSize.height <= 0
-              ) {
-                return;
-              }
-
-
-              const start =
-                resizeStartRef.current;
-
-
-              /*
-               * Allow vertical OR horizontal
-               * movement to resize.
-               *
-               * Whichever movement is larger
-               * controls the resize.
-               */
-
-              const horizontalDelta =
-                gesture.dx /
-                editorSize.width;
-
-
-              const verticalDelta =
-                gesture.dy /
-                editorSize.width;
-
-
-              const delta =
-                Math.abs(
-                  horizontalDelta
-                ) >=
-                Math.abs(
-                  verticalDelta
-                )
-                  ? horizontalDelta
-                  : verticalDelta;
-
-
-              const maximum =
-                getMaximumSize(
-                  start
-                );
-
-
-              const nextSize =
-                clamp(
-                  start.size +
-                    delta,
-
-                  MIN_QR_SIZE,
-
-                  maximum
-                );
-
-
-              onChange({
-                ...start,
-
-                size:
-                  nextSize,
-              });
-            },
-        }),
-
-      [
-        editorSize,
-        onChange,
-      ]
-    );
-
-
-  /*
-   * =====================================================
-   * +/- SIZE
-   * =====================================================
-   */
-
-  function changeSize(
-    delta: number
-  ) {
-    const current =
-      placementRef.current;
-
-
-    const maximum =
-      getMaximumSize(
-        current
-      );
-
-
-    const nextSize =
-      clamp(
-        current.size +
-          delta,
-
-        MIN_QR_SIZE,
-
-        maximum
-      );
-
-
-    onChange({
-      ...current,
-
-      size:
-        nextSize,
+    current.set(placement);
+  }, [placement, current]);
+
+  // Commit only after release. The form and PDF preview stay off the drag path.
+  const pan = Gesture.Pan()
+    .minDistance(1)
+    .onBegin(() => {
+      start.set(current.get());
+    })
+    .onUpdate(({ translationX, translationY }) => {
+      current.set(moveQr(start.get(), translationX / width, (translationY * aspect) / width, aspect));
+    })
+    .onEnd((_, success) => {
+      if (success) scheduleOnRN(onChange, current.get());
+      else current.set(start.get());
     });
-  }
+  const resize = Gesture.Pan()
+    .minDistance(1)
+    .onBegin(() => {
+      start.set(current.get());
+    })
+    .onUpdate(({ translationX, translationY }) => {
+      const delta = Math.abs(translationX) > Math.abs(translationY) ? translationX : translationY;
+      current.set(resizeQr(start.get(), delta / width, aspect));
+    })
+    .onEnd((_, success) => {
+      if (success) scheduleOnRN(onChange, current.get());
+      else current.set(start.get());
+    });
 
-
-  const qrPixelSize =
-    placement.size *
-    editorSize.width;
-
-
-  const percentage =
-    Math.round(
-      placement.size *
-      100
-    );
-
+  const frame = useAnimatedStyle(() => {
+    const { x, y, size } = current.get();
+    return {
+      width: size * width,
+      height: size * width,
+      transform: [{ translateX: x * width }, { translateY: (y * width) / aspect }],
+    };
+  });
+  const corner = useAnimatedStyle(() => {
+    const { x, y, size } = current.get();
+    return {
+      transform: [
+        { translateX: Math.min(width - handle, (x + size) * width - handle / 2) },
+        { translateY: Math.min(width / aspect - handle, (y / aspect + size) * width - handle / 2) },
+      ],
+    };
+  });
 
   return (
-    <View>
-      <Text
-        style={
-          styles.help
-        }
-      >
-        Drag the QR box to position it.
-        Drag the gold corner or use the
-        size controls below.
+    <View style={styles.group}>
+      <Text style={textStyles.detail}>
+        Drag the square to place the QR code. Drag the gold corner to resize it.
       </Text>
-
-
       <View
-        style={[
-          styles.editor,
-
-          {
-            aspectRatio:
-              template.imageWidth /
-              template.imageHeight,
-          },
-        ]}
-
-        onLayout={(
-          event
-        ) => {
-          const {
-            width,
-            height,
-          } =
-            event.nativeEvent
-              .layout;
-
-
-          setEditorSize({
-            width,
-            height,
-          });
-        }}
+        style={[styles.editor, { aspectRatio: aspect }]}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       >
-        <Image
-          source={{
-            uri:
-              template.imageUri,
-          }}
-
-          resizeMode="stretch"
-
-          style={
-            styles.image
-          }
-        />
-
-
-        {editorSize.width >
-        0 ? (
-          <View
-            {...dragResponder.panHandlers}
-
-            style={[
-              styles.qrSelection,
-
-              {
-                left:
-                  placement.x *
-                  editorSize.width,
-
-                top:
-                  placement.y *
-                  editorSize.height,
-
-                width:
-                  qrPixelSize,
-
-                height:
-                  qrPixelSize,
-              },
-            ]}
-          >
-            <View
-              pointerEvents="none"
-
-              style={
-                styles.selectionInner
-              }
-            >
-              <Text
-                style={
-                  styles.qrText
-                }
-              >
-                NEW QR
-              </Text>
-            </View>
-
-
-            <View
-              {...resizeResponder.panHandlers}
-
-              style={
-                styles.resizeHandle
-              }
-            >
-              <Text
-                style={
-                  styles.resizeHandleText
-                }
-              >
-                ↘
-              </Text>
-            </View>
-          </View>
-        ) : null}
+        <Image source={{ uri: template.imageUri }} resizeMode="stretch" style={StyleSheet.absoluteFill} />
+        {width > 0 && (
+          <>
+            <GestureDetector gesture={pan}>
+              <Animated.View
+                style={[styles.selection, frame]}
+                accessible
+                accessibilityLabel="QR code position"
+                accessibilityActions={Object.keys(directions).map((name) => ({
+                  name,
+                  label: `Move ${name}`,
+                }))}
+                onAccessibilityAction={({ nativeEvent }) => {
+                  const direction = directions[nativeEvent.actionName as keyof typeof directions];
+                  if (direction) onChange(moveQr(placement, direction[0], direction[1], aspect));
+                }}
+              />
+            </GestureDetector>
+            <GestureDetector gesture={resize}>
+              <Animated.View style={[styles.handle, corner]} hitSlop={space.xs} />
+            </GestureDetector>
+          </>
+        )}
       </View>
-
-
-      <View
-        style={
-          styles.sizePanel
-        }
-      >
-        <Text
-          style={
-            styles.sizeLabel
-          }
-        >
-          QR Size
-        </Text>
-
-
-        <View
-          style={
-            styles.sizeControls
-          }
-        >
-          <Pressable
-            onPress={() =>
-              changeSize(
-                -BUTTON_STEP
-              )
-            }
-
-            style={
-              styles.sizeButton
-            }
-          >
-            <Text
-              style={
-                styles.sizeButtonText
-              }
-            >
-              −
-            </Text>
-          </Pressable>
-
-
-          <View
-            style={
-              styles.sizeValue
-            }
-          >
-            <Text
-              style={
-                styles.sizeValueText
-              }
-            >
-              {percentage}%
-            </Text>
-          </View>
-
-
-          <Pressable
-            onPress={() =>
-              changeSize(
-                BUTTON_STEP
-              )
-            }
-
-            style={
-              styles.sizeButton
-            }
-          >
-            <Text
-              style={
-                styles.sizeButtonText
-              }
-            >
-              +
-            </Text>
-          </Pressable>
+      <View style={styles.row}>
+        <Text style={textStyles.body}>QR size</Text>
+        <View style={styles.buttons}>
+          {([-1, 1] as const).map((sign) => {
+            const next = resizeQr(placement, step * sign, aspect);
+            const disabled = next.size === placement.size;
+            return (
+              <View key={sign} style={styles.buttons}>
+                {sign > 0 && <Text style={textStyles.amount}>{Math.round(placement.size * 100)}%</Text>}
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={disabled}
+                  accessibilityState={{ disabled }}
+                  accessibilityLabel={sign > 0 ? "Enlarge QR code" : "Shrink QR code"}
+                  style={({ pressed }) => [styles.button, (disabled || pressed) && controls.pressed]}
+                  onPress={() => onChange(next)}
+                >
+                  <StaffIcon name={sign > 0 ? "add" : "remove"} size={20} />
+                </Pressable>
+              </View>
+            );
+          })}
         </View>
       </View>
     </View>
   );
 }
 
-
-const styles =
-  StyleSheet.create({
-    help: {
-      color:
-        "#AEB9B1",
-
-      fontSize: 12,
-
-      lineHeight: 18,
-
-      marginBottom: 12,
-    },
-
-
-    editor: {
-      width:
-        "100%",
-
-      position:
-        "relative",
-
-      overflow:
-        "hidden",
-
-      backgroundColor:
-        appearance.background,
-
-      borderRadius: 12,
-
-      borderWidth: 1,
-
-      borderColor:
-        appearance.border,
-    },
-
-
-    image: {
-      position:
-        "absolute",
-
-      width:
-        "100%",
-
-      height:
-        "100%",
-    },
-
-
-    qrSelection: {
-      position:
-        "absolute",
-
-      borderWidth: 2,
-
-      borderColor:
-        "#F1C66A",
-
-      backgroundColor:
-        "rgba(255,255,255,0.84)",
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-    },
-
-
-    selectionInner: {
-      width:
-        "100%",
-
-      height:
-        "100%",
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-    },
-
-
-    qrText: {
-      color:
-        appearance.background,
-
-      fontSize: 11,
-
-      fontWeight:
-        "900",
-
-      textAlign:
-        "center",
-    },
-
-
-    resizeHandle: {
-      position:
-        "absolute",
-
-      right: -1,
-
-      bottom: -1,
-
-      width: 38,
-
-      height: 38,
-
-      borderTopLeftRadius: 10,
-
-      backgroundColor:
-        appearance.gold,
-
-      borderWidth: 2,
-
-      borderColor:
-        appearance.background,
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-
-      zIndex: 20,
-    },
-
-
-    resizeHandleText: {
-      color:
-        appearance.background,
-
-      fontSize: 17,
-
-      fontWeight:
-        "900",
-    },
-
-
-    sizePanel: {
-      marginTop: 14,
-
-      flexDirection:
-        "row",
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "space-between",
-
-      backgroundColor:
-        appearance.background,
-
-      borderWidth: 1,
-
-      borderColor:
-        appearance.border,
-
-      borderRadius: 12,
-
-      padding: 11,
-    },
-
-
-    sizeLabel: {
-      color:
-        appearance.cream,
-
-      fontSize: 13,
-
-      fontWeight:
-        "700",
-    },
-
-
-    sizeControls: {
-      flexDirection:
-        "row",
-
-      alignItems:
-        "center",
-
-      gap: 8,
-    },
-
-
-    sizeButton: {
-      width: 42,
-
-      height: 38,
-
-      borderRadius: 9,
-
-      backgroundColor:
-        appearance.gold,
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-    },
-
-
-    sizeButtonText: {
-      color:
-        appearance.background,
-
-      fontSize: 23,
-
-      lineHeight: 27,
-
-      fontWeight:
-        "900",
-    },
-
-
-    sizeValue: {
-      minWidth: 58,
-
-      height: 38,
-
-      paddingHorizontal: 10,
-
-      borderRadius: 9,
-
-      borderWidth: 1,
-
-      borderColor:
-        appearance.border,
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-    },
-
-
-    sizeValueText: {
-      color:
-        appearance.cream,
-
-      fontSize: 12,
-
-      fontWeight:
-        "800",
-    },
-  });
+const styles = StyleSheet.create({
+  group: { gap: space.md },
+  editor: { width: "100%", backgroundColor: appearance.background, overflow: "hidden" },
+  selection: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    borderWidth: 2,
+    borderColor: appearance.accent,
+    backgroundColor: appearance.selection,
+  },
+  handle: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    width: handle,
+    height: handle,
+    borderRadius: radius.control,
+    backgroundColor: appearance.accent,
+    borderWidth: 2,
+    borderColor: appearance.background,
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: space.sm,
+  },
+  buttons: { flexDirection: "row", alignItems: "center", gap: space.md },
+  button: {
+    width: layout.target,
+    height: layout.target,
+    borderRadius: radius.control,
+    backgroundColor: appearance.surfaceRaised,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

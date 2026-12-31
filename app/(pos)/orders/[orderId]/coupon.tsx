@@ -1,4 +1,6 @@
-import { appearance } from '@/src/constants/appearance';
+import { CameraAccess } from "@/src/features/coupons/components/CameraAccess";
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
+import { appearance, radius, fontSize } from '@/src/constants/appearance';
 import {
     useState,
 } from "react";
@@ -290,7 +292,7 @@ function CouponScannerContent() {
         >
           <ActivityIndicator
             size="large"
-            color={appearance.gold}
+            color={appearance.accent}
           />
 
           <Text
@@ -316,89 +318,11 @@ function CouponScannerContent() {
     !permission.granted
   ) {
     return (
-      <SafeAreaView
-        style={
-          styles.screen
-        }
-      >
-        <View
-          style={
-            styles.permissionContainer
-          }
-        >
-          <Pressable
-            onPress={
-              handleBack
-            }
-          >
-            <Text
-              style={
-                styles.back
-              }
-            >
-              ‹ Back
-            </Text>
-          </Pressable>
-
-          <View
-            style={
-              styles.permissionContent
-            }
-          >
-            <View
-              style={
-                styles.permissionIcon
-              }
-            >
-              <Text
-                style={
-                  styles.permissionIconText
-                }
-              >
-                QR
-              </Text>
-            </View>
-
-            <Text
-              style={
-                styles.permissionTitle
-              }
-            >
-              Camera Permission Required
-            </Text>
-
-            <Text
-              style={
-                styles.permissionText
-              }
-            >
-              Camera access is required
-              to scan customer coupon QR
-              codes.
-            </Text>
-
-            <Pressable
-              onPress={() => {
-                void requestPermission();
-              }}
-              style={
-                styles.permissionButton
-              }
-            >
-              <Text
-                style={
-                  styles.permissionButtonText
-                }
-              >
-                Allow Camera
-              </Text>
-            </Pressable>
-          </View>
-        </View>
+      <SafeAreaView style={styles.screen}>
+        <CameraAccess canAskAgain={permission.canAskAgain} request={requestPermission} onBack={handleBack} />
       </SafeAreaView>
     );
   }
-
 
   /*
    * ===================================================
@@ -535,7 +459,7 @@ function CouponScannerContent() {
             styles.header
           }
         >
-          <Pressable
+          <Pressable accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}
             onPress={
               handleBack
             }
@@ -543,29 +467,15 @@ function CouponScannerContent() {
               styles.backButton
             }
           >
-            <Text
-              style={
-                styles.back
-              }
-            >
-              ‹ Back
-            </Text>
+            <StaffIcon name="back" size={24} color={appearance.onAccent} />
           </Pressable>
-
-          <Text
-            style={
-              styles.brand
-            }
-          >
-            FLORE D’AMORE
-          </Text>
 
           <Text
             style={
               styles.title
             }
           >
-            Scan Coupon
+            Scan coupon
           </Text>
 
           <Text
@@ -802,10 +712,13 @@ const styles =
       ...StyleSheet.absoluteFill,
 
       backgroundColor:
-        "rgba(7, 28, 18, 0.34)",
+        appearance.cameraShade,
     },
 
     header: {
+      backgroundColor: appearance.cameraPanel,
+      padding: 14,
+      borderRadius: radius.panel,
       paddingTop:
         12,
     },
@@ -821,44 +734,15 @@ const styles =
         12,
     },
 
-    back: {
-      color:
-        appearance.gold,
-
-      fontSize:
-        16,
-
-      fontWeight:
-        "700",
-    },
-
-    brand: {
-      marginTop:
-        18,
-
-      color:
-        appearance.gold,
-
-      fontSize:
-        11,
-
-      fontWeight:
-        "700",
-
-      letterSpacing:
-        2.4,
-    },
-
     title: {
       fontFamily: appearance.displayFont,
       marginTop:
         8,
 
       color:
-        appearance.cream,
+        appearance.onAccent,
 
-      fontSize:
-        30,
+      fontSize: fontSize.title,
 
       fontWeight: '400',
     },
@@ -871,10 +755,9 @@ const styles =
         280,
 
       color:
-        "#CBD4CE",
+        appearance.cream,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       lineHeight:
         18,
@@ -904,11 +787,10 @@ const styles =
       justifyContent:
         "center",
 
-      borderRadius:
-        24,
+      borderRadius: radius.sheet,
 
       backgroundColor:
-        "rgba(7, 28, 18, 0.10)",
+        appearance.cameraFrame,
     },
 
     corner: {
@@ -994,14 +876,16 @@ const styles =
     },
 
     scanHint: {
+      backgroundColor: appearance.cameraPanel,
+      padding: 10,
+      borderRadius: radius.small,
       marginTop:
         22,
 
       color:
-        appearance.cream,
+        appearance.onAccent,
 
-      fontSize:
-        11,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "600",
@@ -1023,11 +907,10 @@ const styles =
       paddingVertical:
         20,
 
-      borderRadius:
-        16,
+      borderRadius: radius.panel,
 
       backgroundColor:
-        "rgba(7, 28, 18, 0.88)",
+        appearance.cameraPanel,
     },
 
     processingText: {
@@ -1035,10 +918,9 @@ const styles =
         12,
 
       color:
-        appearance.cream,
+        appearance.onAccent,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "700",
@@ -1051,11 +933,10 @@ const styles =
       padding:
         16,
 
-      borderRadius:
-        16,
+      borderRadius: radius.panel,
 
       backgroundColor:
-        "rgba(16, 43, 30, 0.94)",
+        appearance.background,
 
       borderWidth:
         1,
@@ -1066,10 +947,9 @@ const styles =
 
     footerTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        13,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "800",
@@ -1082,8 +962,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        10,
+      fontSize: fontSize.caption,
 
       lineHeight:
         15,
@@ -1096,25 +975,23 @@ const styles =
       padding:
         18,
 
-      borderRadius:
-        16,
+      borderRadius: radius.panel,
 
       backgroundColor:
-        "rgba(16, 43, 30, 0.97)",
+        appearance.errorSurface,
 
       borderWidth:
         1,
 
       borderColor:
-        "#9D5F5F",
+        appearance.error,
     },
 
     errorCardTitle: {
       color:
-        "#EFA0A0",
+        appearance.error,
 
-      fontSize:
-        14,
+      fontSize: fontSize.detail,
 
       fontWeight:
         "800",
@@ -1125,10 +1002,9 @@ const styles =
         6,
 
       color:
-        "#D1BBB8",
+        appearance.muted,
 
-      fontSize:
-        11,
+      fontSize: fontSize.caption,
 
       lineHeight:
         17,
@@ -1147,19 +1023,17 @@ const styles =
       justifyContent:
         "center",
 
-      borderRadius:
-        13,
+      borderRadius: radius.control,
 
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     scanAgainText: {
       color:
-        appearance.background,
+        appearance.onAccent,
 
-      fontSize:
-        13,
+      fontSize: fontSize.caption,
 
       fontWeight:
         "800",
@@ -1186,152 +1060,14 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
-    },
-
-    permissionContainer: {
-      flex:
-        1,
-
-      paddingHorizontal:
-        22,
-
-      paddingTop:
-        16,
-    },
-
-    permissionContent: {
-      flex:
-        1,
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-
-      paddingBottom:
-        80,
-    },
-
-    permissionIcon: {
-      width:
-        70,
-
-      height:
-        70,
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-
-      borderRadius:
-        22,
-
-      backgroundColor:
-        appearance.surface,
-
-      borderWidth:
-        1,
-
-      borderColor:
-        appearance.border,
-    },
-
-    permissionIconText: {
-      color:
-        appearance.gold,
-
-      fontSize:
-        22,
-
-      fontWeight:
-        "900",
-    },
-
-    permissionTitle: {
-      marginTop:
-        20,
-
-      color:
-        appearance.cream,
-
-      fontSize:
-        20,
-
-      fontWeight:
-        "800",
-
-      textAlign:
-        "center",
-    },
-
-    permissionText: {
-      marginTop:
-        8,
-
-      maxWidth:
-        280,
-
-      color:
-        appearance.muted,
-
-      fontSize:
-        12,
-
-      lineHeight:
-        18,
-
-      textAlign:
-        "center",
-    },
-
-    permissionButton: {
-      marginTop:
-        22,
-
-      minWidth:
-        190,
-
-      minHeight:
-        52,
-
-      alignItems:
-        "center",
-
-      justifyContent:
-        "center",
-
-      paddingHorizontal:
-        22,
-
-      borderRadius:
-        14,
-
-      backgroundColor:
-        appearance.gold,
-    },
-
-    permissionButtonText: {
-      color:
-        appearance.background,
-
-      fontSize:
-        14,
-
-      fontWeight:
-        "800",
+      fontSize: fontSize.caption,
     },
 
     errorTitle: {
       color:
-        appearance.cream,
+        appearance.text,
 
-      fontSize:
-        21,
+      fontSize: fontSize.section,
 
       fontWeight:
         "800",
@@ -1344,8 +1080,7 @@ const styles =
       color:
         appearance.muted,
 
-      fontSize:
-        12,
+      fontSize: fontSize.caption,
 
       textAlign:
         "center",
@@ -1361,16 +1096,15 @@ const styles =
       paddingVertical:
         13,
 
-      borderRadius:
-        13,
+      borderRadius: radius.control,
 
       backgroundColor:
-        appearance.gold,
+        appearance.accent,
     },
 
     secondaryButtonText: {
       color:
-        appearance.background,
+        appearance.onAccent,
 
       fontWeight:
         "800",

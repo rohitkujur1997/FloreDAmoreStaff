@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, AppState, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { FormButton } from "@/src/components/forms/EditorForm";
-import { appearance } from "@/src/constants/appearance";
+import { appearance, radius, fontSize } from "@/src/constants/appearance";
 import { bluetoothPickerIssue, listPairedPrinters, openBluetoothSettings, requestBluetoothEnable, type PairedPrinter } from "./bluetooth-printer";
 import { loadPrinterSettings, savePrinterSettings } from "./printer.service";
 
@@ -90,7 +90,7 @@ export function HomePrinterPicker({ branchId, selectedAddress, onClose, onSelect
         <View style={styles.dialog} accessibilityViewIsModal>
           <ScrollView bounces={false} contentContainerStyle={styles.content}>
             <Text accessibilityRole="header" style={styles.title}>Bluetooth printer</Text>
-            {state.kind === "loading" && <ActivityIndicator accessibilityLabel="Loading paired devices" color={appearance.gold} />}
+            {state.kind === "loading" && <ActivityIndicator accessibilityLabel="Loading paired devices" color={appearance.accent} />}
             {state.kind === "off" && <>
               <Text style={styles.body}>Turn on Bluetooth to choose your printer.</Text>
               <FormButton label="Turn on Bluetooth" disabled={busy} onPress={askToEnable} />
@@ -131,15 +131,15 @@ export function HomePrinterPicker({ branchId, selectedAddress, onClose, onSelect
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20, backgroundColor: "rgba(0, 0, 0, 0.65)" },
-  dialog: { width: "100%", maxWidth: 460, maxHeight: "85%", backgroundColor: appearance.surface, borderColor: appearance.border, borderWidth: 1, borderRadius: 20 },
+  scrim: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20, backgroundColor: appearance.scrim },
+  dialog: { width: "100%", maxWidth: 460, maxHeight: "85%", backgroundColor: appearance.surface, borderColor: appearance.border, borderWidth: 1, borderRadius: radius.panel },
   content: { gap: 12, padding: 18 },
-  title: { color: appearance.cream, fontFamily: appearance.displayFont, fontSize: 24 },
-  body: { color: appearance.muted, fontSize: 14, lineHeight: 20 },
-  device: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderWidth: 1, borderColor: appearance.border, borderRadius: 12, backgroundColor: appearance.background },
-  selected: { borderColor: appearance.gold },
+  title: { color: appearance.text, fontFamily: appearance.displayFont, fontSize: fontSize.section },
+  body: { color: appearance.muted, fontSize: fontSize.detail, lineHeight: 20 },
+  device: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderWidth: 1, borderColor: appearance.border, borderRadius: radius.control, backgroundColor: appearance.background },
+  selected: { borderColor: appearance.accent },
   deviceName: { flex: 1, gap: 3 },
-  name: { color: appearance.cream, fontWeight: "700" },
-  marker: { color: appearance.gold, fontSize: 18 },
-  error: { color: "#FFB4AB", lineHeight: 20 },
+  name: { color: appearance.text, fontWeight: "700" },
+  marker: { color: appearance.accent, fontSize: fontSize.item },
+  error: { color: appearance.error, lineHeight: 20 },
 });

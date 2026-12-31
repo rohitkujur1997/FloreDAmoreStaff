@@ -1,3 +1,4 @@
+import { StaffIcon } from "@/src/components/navigation/StaffNavigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -6,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import PermissionGuard from "@/src/components/PermissionGuard";
 import { WorkspaceHeader } from "@/src/components/WorkspaceHeader";
 import { FormButton } from "@/src/components/forms/EditorForm";
-import { appearance } from "@/src/constants/appearance";
+import { appearance, controls, radius, space, textStyles, fontSize } from "@/src/constants/appearance";
 import { PERMISSIONS } from "@/src/constants/permissions";
 import { useAuth } from "@/src/features/auth/useAuth";
 import { buildPrintableBill } from "@/src/features/billing/bill-formatter.service";
@@ -214,12 +215,12 @@ function OrderContent({ orderId }: { orderId: string }) {
   }
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
+    <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
         <WorkspaceHeader title={order ? `Order #${order.orderNumber}` : "Order"} subtitle={order?.tableName ?? undefined} />
       </View>
       {loading ? (
-        <View style={styles.empty}><ActivityIndicator accessibilityLabel="Loading order" color={appearance.gold} /></View>
+        <View style={styles.empty}><ActivityIndicator accessibilityLabel="Loading order" color={appearance.accent} /></View>
       ) : !order || !businessId ? (
         <View style={styles.empty}>
           <Text style={styles.title}>{businessId ? "Order unavailable" : "Business not available"}</Text>
@@ -273,7 +274,7 @@ function OrderContent({ orderId }: { orderId: string }) {
                     style={styles.couponToggle}
                   >
                     <Text style={styles.link}>{couponExpanded ? "Hide coupon options" : "Add coupon"}</Text>
-                    <Text importantForAccessibility="no" style={styles.link}>{couponExpanded ? "−" : "+"}</Text>
+                    <StaffIcon name={couponExpanded ? "remove" : "add"} size={20} />
                   </Pressable>
                 )}
               </>
@@ -309,7 +310,7 @@ function OrderContent({ orderId }: { orderId: string }) {
                     {!!item.notes && <Text style={styles.note}>{item.notes}</Text>}
                   </View>
                   <Text style={styles.itemName}>{money(item.lineTotal)}</Text>
-                  <Text style={styles.link} importantForAccessibility="no">›</Text>
+                  <StaffIcon name="next" size={18} color={appearance.muted} />
                 </Pressable>
               ))}
             </View>
@@ -336,7 +337,7 @@ function OrderContent({ orderId }: { orderId: string }) {
               />
             )}
 
-            {paid && <FormButton label="Back to orders" secondary onPress={() => router.dismissTo("/(pos)/orders")} />}
+            {paid && <FormButton label="Back to orders" secondary onPress={() => router.dismissTo("/orders")} />}
 
             {active && (
               <View style={styles.management}>
@@ -450,45 +451,45 @@ export default function OrderScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: appearance.background },
+  screen: controls.page,
   scroll: { flex: 1 },
-  header: { paddingHorizontal: 18 },
-  content: { paddingHorizontal: 18, paddingBottom: 18, gap: 12 },
+  header: { paddingHorizontal: space.gutter },
+  content: { paddingHorizontal: space.gutter, paddingBottom: 18, gap: 12 },
   empty: { flex: 1, justifyContent: "center", alignItems: "center", padding: 18, gap: 12 },
-  overview: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 16, borderRadius: 16, backgroundColor: appearance.surfaceRaised },
+  overview: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12, padding: 16, borderRadius: radius.panel, backgroundColor: appearance.surfaceRaised },
   overviewText: { gap: 4, flexShrink: 1 },
-  status: { color: appearance.cream, fontWeight: "800", fontSize: 16 },
+  status: { color: appearance.text, fontWeight: "800", fontSize: fontSize.body },
   amountBlock: { alignItems: "flex-end", marginLeft: "auto", gap: 3 },
-  amount: { color: appearance.gold, fontSize: 23, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  paid: { color: "#86D6A2" },
-  muted: { color: appearance.muted, fontSize: 13 },
-  card: { padding: 14, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: appearance.border, backgroundColor: appearance.surface },
-  title: { color: appearance.cream, fontSize: 17, fontWeight: "800" },
+  amount: { color: appearance.accent, fontSize: fontSize.section, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  paid: { color: appearance.success },
+  muted: { color: appearance.muted, fontSize: fontSize.caption },
+  card: { ...controls.divider, paddingVertical: space.md, gap: space.sm },
+  title: textStyles.section,
   methods: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  method: { flexGrow: 1, flexBasis: 76, alignItems: "center", justifyContent: "center", minHeight: 48, padding: 8, borderRadius: 12, borderWidth: 1, borderColor: appearance.border, backgroundColor: appearance.surfaceRaised },
-  selectedMethod: { backgroundColor: appearance.gold, borderColor: appearance.gold },
-  methodText: { color: appearance.cream, fontWeight: "700", textAlign: "center" },
-  selectedMethodText: { color: appearance.background },
-  couponToggle: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: appearance.border },
-  link: { color: appearance.gold, fontSize: 15, fontWeight: "700" },
+  method: { flexGrow: 1, flexBasis: 76, alignItems: "center", justifyContent: "center", minHeight: 48, padding: 8, borderRadius: radius.control, borderWidth: 1, borderColor: appearance.border, backgroundColor: appearance.surfaceRaised },
+  selectedMethod: { backgroundColor: appearance.accent, borderColor: appearance.accent },
+  methodText: { color: appearance.text, fontWeight: "700", textAlign: "center" },
+  selectedMethodText: { color: appearance.onAccent },
+  couponToggle: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 14, borderRadius: radius.control, borderWidth: 1, borderColor: appearance.border },
+  link: { color: appearance.accent, fontSize: fontSize.detail, fontWeight: "700" },
   item: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: appearance.border },
   itemDescription: { flex: 1, gap: 3 },
-  itemName: { color: appearance.cream, fontSize: 14, fontWeight: "700" },
-  quantity: { color: appearance.gold, fontWeight: "800" },
-  note: { color: appearance.gold, fontSize: 13 },
+  itemName: { color: appearance.text, fontSize: fontSize.detail, fontWeight: "700" },
+  quantity: { color: appearance.accent, fontWeight: "800" },
+  note: { color: appearance.accent, fontSize: fontSize.caption },
   billRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
   billLabel: { flex: 1 },
   billTotal: { borderTopWidth: 1, borderTopColor: appearance.border, paddingTop: 8 },
   management: { gap: 6 },
   cancel: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  danger: { color: "#E7A0A0", fontWeight: "700" },
-  footer: { paddingHorizontal: 18, paddingVertical: 10, gap: 6, borderTopWidth: 1, borderTopColor: appearance.border, backgroundColor: appearance.background },
+  danger: { color: appearance.error, fontWeight: "700" },
+  footer: { paddingHorizontal: space.gutter, paddingVertical: 10, gap: 6, borderTopWidth: 1, borderTopColor: appearance.border, backgroundColor: appearance.background },
   footerActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   footerSecondary: { flexGrow: 1, flexBasis: 88 },
   footerPrimary: { flexGrow: 2, flexBasis: 175 },
-  scrim: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.65)" },
+  scrim: { flex: 1, backgroundColor: appearance.scrim },
   dialogCenter: { flexGrow: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 24, paddingVertical: 48 },
-  dialog: { width: "100%", maxWidth: 420, padding: 20, gap: 12, borderRadius: 20, borderWidth: 1, borderColor: appearance.border, backgroundColor: appearance.surface },
-  dialogTitle: { color: appearance.cream, fontFamily: appearance.displayFont, fontSize: 26 },
-  dialogMessage: { color: appearance.muted, fontSize: 15, lineHeight: 22, marginBottom: 4 },
+  dialog: { width: "100%", maxWidth: 420, padding: 20, gap: 12, borderRadius: radius.panel, borderWidth: 1, borderColor: appearance.border, backgroundColor: appearance.surface },
+  dialogTitle: { color: appearance.text, fontFamily: appearance.displayFont, fontSize: fontSize.title },
+  dialogMessage: { color: appearance.muted, fontSize: fontSize.detail, lineHeight: 22, marginBottom: 4 },
 });

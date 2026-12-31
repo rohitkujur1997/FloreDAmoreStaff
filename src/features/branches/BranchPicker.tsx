@@ -1,4 +1,4 @@
-import { appearance } from '@/src/constants/appearance';
+import { appearance, controls, radius, space, fontSize } from '@/src/constants/appearance';
 import { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useBranch } from "./useBranch";
@@ -50,26 +50,26 @@ export default function BranchPicker({ disabled = false }: { disabled?: boolean 
         {matches.length > 20 && <Text style={styles.hint}>Showing 20 of {matches.length} branches. Keep typing to narrow the list.</Text>}
       </ScrollView>
     </View>}
-    {(switching || isLoadingBranches) && <ActivityIndicator color={appearance.gold} />}
+    {(switching || isLoadingBranches) && <ActivityIndicator color={appearance.accent} />}
     {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
     <Pressable accessibilityRole="button" disabled={locked} onPress={() => void refreshBranches()} style={styles.refresh}><Text style={styles.link}>Refresh branches</Text></Pressable>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  card: { marginVertical: 18, padding: 16, borderWidth: 1, borderColor: appearance.border, borderRadius: 16, backgroundColor: appearance.surface },
-  title: { color: appearance.cream, fontSize: 18, fontWeight: "700" },
-  text: { color: appearance.cream, fontSize: 14 },
-  hint: { color: appearance.muted, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  card: { ...controls.divider, paddingVertical: space.lg },
+  title: { color: appearance.text, fontSize: fontSize.item, fontWeight: "700" },
+  text: { color: appearance.text, fontSize: fontSize.detail },
+  hint: { color: appearance.muted, fontSize: fontSize.caption, lineHeight: 19, marginTop: 6 },
   label: { color: appearance.muted, marginTop: 16, marginBottom: 8 },
   suggestions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { padding: 12, borderColor: appearance.border, borderWidth: 1, borderRadius: 12 },
-  selected: { borderColor: appearance.gold, backgroundColor: "#173E2A" },
-  select: { padding: 14, marginTop: 16, borderColor: appearance.gold, borderWidth: 1, borderRadius: 12 },
-  input: { color: appearance.cream, padding: 14, borderColor: appearance.border, borderWidth: 1, borderRadius: 12, marginTop: 10 },
+  chip: { padding: 12, borderColor: appearance.border, borderWidth: 1, borderRadius: radius.control },
+  selected: { borderColor: appearance.accent, backgroundColor: appearance.surfaceRaised },
+  select: { padding: 14, marginTop: 16, borderColor: appearance.accent, borderWidth: 1, borderRadius: radius.control },
+  input: { color: appearance.text, padding: 14, borderColor: appearance.border, borderWidth: 1, borderRadius: radius.control, marginTop: 10 },
   results: { maxHeight: 260 },
   option: { paddingVertical: 14, borderBottomColor: appearance.border, borderBottomWidth: 1 },
   refresh: { paddingTop: 16, paddingBottom: 4 },
-  link: { color: appearance.gold, fontWeight: "600" },
-  error: { color: "#FFCAC4", marginTop: 10 },
+  link: { color: appearance.accent, fontWeight: "600" },
+  error: { color: appearance.error, marginTop: 10 },
 });

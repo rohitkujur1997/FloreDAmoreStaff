@@ -1,145 +1,40 @@
-import { PERMISSIONS, type Permission } from "@/src/constants/permissions";
-interface DashboardAction {
-  title: string;
-  description: string;
-  route: string;
-  permission: Permission;
-}
+import { PERMISSIONS } from "@/src/constants/permissions";
 
-export const dashboardActions: DashboardAction[] = [
-  /*
-   * =====================================================
-   * CAFE POS
-   * =====================================================
-   */
-
+export const dashboardActions = [
   {
-    title: "Orders",
-    description:
-      "Create and manage café orders",
-
-    route:
-      "/(pos)/orders",
-
-    permission:
-      PERMISSIONS.VIEW_ORDERS,
+    title: "Scan coupon",
+    description: "Verify a customer’s QR code",
+    route: "/scanner",
+    permission: PERMISSIONS.SCAN_COUPON,
   },
-
   {
-    title: "Checkout",
-    description:
-      "Review bills and collect payments",
-
-    route:
-      "/(pos)/billing",
-
-    permission:
-      PERMISSIONS.VIEW_BILLS,
+    title: "Redemption history",
+    description: "Find a redeemed coupon or linked bill",
+    route: "/redemptions",
+    permission: PERMISSIONS.VIEW_REDEMPTIONS,
   },
-
   {
-    title: "Menu",
-    description:
-      "View café menu and item availability",
-
-    route:
-      "/(pos)/menu",
-
-    permission:
-      PERMISSIONS.VIEW_MENU,
+    title: "Offers & coupons",
+    description: "Manage offers across branches",
+    route: "/campaigns",
+    permission: PERMISSIONS.VIEW_CAMPAIGNS,
   },
-
-  /*
-   * =====================================================
-   * COUPON OPERATIONS
-   * =====================================================
-   */
-
   {
-    title: "Scan Coupon",
-    description:
-      "Scan and verify a customer coupon",
-
-    route:
-      "/scanner",
-
-    permission:
-      PERMISSIONS.SCAN_COUPON,
+    title: "Generate coupons",
+    description: "Issue a batch of coupon codes",
+    route: "/generate-coupons",
+    permission: PERMISSIONS.GENERATE_COUPONS,
   },
-
   {
-    title:
-      "Redemption History",
-
-    description:
-      "Review recently redeemed coupons",
-
-    route:
-      "/redemptions",
-
-    permission:
-      PERMISSIONS.VIEW_REDEMPTIONS,
+    title: "Flyer PDF",
+    description: "Place QR codes on printable artwork",
+    route: "/flyers",
+    permission: PERMISSIONS.GENERATE_FLYER,
   },
-
-  /*
-   * =====================================================
-   * MANAGEMENT
-   * =====================================================
-   */
-
   {
-    title:
-      "Offers & Coupons",
-
-    description:
-      "Create and manage promotional offers",
-
-    route:
-      "/campaigns",
-
-    permission:
-      PERMISSIONS.VIEW_CAMPAIGNS,
+    title: "Team members",
+    description: "Manage staff access and invitations",
+    route: "/members",
+    permission: PERMISSIONS.VIEW_MEMBERS,
   },
-
-  {
-    title:
-      "Generate Coupons",
-
-    description:
-      "Generate coupons in bulk",
-
-    route:
-      "/generate-coupons",
-
-    permission:
-      PERMISSIONS.GENERATE_COUPONS,
-  },
-
-  {
-    title:
-      "Flyer PDF",
-
-    description:
-      "Place QR codes and generate printable PDF",
-
-    route:
-      "/flyers",
-
-    permission:
-      PERMISSIONS.GENERATE_FLYER,
-  },
-
-  {
-    title:
-      "Team Members",
-
-    description:
-      "View and manage café employees",
-
-    route:
-      "/members",
-
-    permission:
-      PERMISSIONS.VIEW_MEMBERS,
-  },
-];
+] as const;
